@@ -1,0 +1,12 @@
+cond,members_with,prevalence_pct,pmpm_with,pmpm_without,cost_multiple
+Chronic kidney,15574,14.6,638.66,152.85,4.18
+Stroke/TIA,2936,2.8,621.4,213.13,2.92
+COPD,10062,9.5,589.46,186.07,3.17
+Cancer,5717,5.4,525.87,207.27,2.54
+Heart failure,29070,27.3,428.63,147.11,2.91
+Diabetes,32880,30.9,419.2,136.52,3.07
+RA/OA,10887,10.2,418.32,202.19,2.07
+Alzheimer/dementia,18629,17.5,399.86,186.99,2.14
+Ischemic heart,42029,39.5,386.74,117.58,3.29
+Depression,19972,18.8,384.96,187.09,2.06
+Osteoporosis,14643,13.8,372.03,200.77,1.85

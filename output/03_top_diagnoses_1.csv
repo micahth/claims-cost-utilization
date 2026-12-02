@@ -1,0 +1,11 @@
+rnk,icd9,description,claims,members,total_paid,pct_of_total,cum_pct,avg_paid_per_claim,pct_inpatient
+1,V5789,"Rehabilitation care, other specified",2525,2435,28629310.0,3.35,3.35,11338.0,99.3
+2,389,"Septicemia, unspecified (0389; leading zero lost in source)",1670,1624,24420520.0,2.86,6.21,14623.0,100.0
+3,41401,"Coronary atherosclerosis, native vessel",2284,2218,24102020.0,2.82,9.03,10553.0,98.9
+4,486,"Pneumonia, organism unspecified",2516,2426,17118340.0,2.0,11.03,6804.0,99.9
+5,41071,"Subendocardial infarction, initial episode",1186,1150,14815160.0,1.73,12.77,12492.0,100.0
+6,51881,Acute respiratory failure,847,826,14252290.0,1.67,14.44,16827.0,99.9
+7,71536,"Localized osteoarthrosis NOS, lower leg",1358,1333,13180940.0,1.54,15.98,9706.0,99.6
+8,4280,"Congestive heart failure, unspecified",1884,1821,11170480.0,1.31,17.29,5929.0,99.1
+9,49121,Obstructive chronic bronchitis w/ acute exacerbation,2271,2157,10122670.0,1.18,18.47,4457.0,98.8
+10,5070,Pneumonitis due to inhalation of food/vomit (aspiration),817,803,8670910.0,1.01,19.49,10613.0,99.5
