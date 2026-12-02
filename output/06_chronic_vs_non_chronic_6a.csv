@@ -1,0 +1,9 @@
+yr,cohort,members,pct_of_members,avg_paid_per_member,median_paid_per_member,pmpm,pct_of_total_cost
+2008,No chronic,40602,36.6,224.0,0.0,19.74,2.0
+2008,Chronic,70456,63.4,6415.0,2260.0,541.22,98.0
+2009,No chronic,30371,28.3,323.0,0.0,27.08,2.0
+2009,Chronic,76926,71.7,6229.0,2840.0,519.29,98.0
+2010,No chronic,37805,35.5,381.0,30.0,32.39,5.1
+2010,Chronic,68630,64.5,3919.0,1760.0,328.86,94.9
+ALL,No chronic,108778,33.5,306.0,0.0,26.27,2.7
+ALL,Chronic,216012,66.5,5556.0,2250.0,465.93,97.3
