@@ -1,5 +1,6 @@
 # Claims Cost & Utilization Analysis (CMS DE-SynPUF)
 
+
 SQL analysis of Medicare claims from the free synthetic [CMS DE-SynPUF](https://www.cms.gov/data-research/statistics-trends-and-reports/medicare-claims-synthetic-public-use-files) dataset (Sample 1, 2008-2010; ~116K members, 66.8K inpatient and 790.8K outpatient claims). Written in DuckDB SQL (window functions, self-joins, `ROLLUP`, `FILTER`).
 
 ```bash
