@@ -1,0 +1,872 @@
+<?xml version='1.0' encoding='utf-8'?>
+<workbook original-version="26.1" version="26.1" source-build="2026.1.0 (20261.26.0211.1127)" source-platform="win" xmlns:user="http://www.tableausoftware.com/xml/user">
+  <document-format-change-manifest>
+    <ManifestByVersion />
+  </document-format-change-manifest>
+  <datasources>
+    <datasource caption="National PMPM by year" inline="true" name="federated.claims1" version="26.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="02_pmpm_by_year_state_2a.csv" name="textscan.claims1">
+            <connection class="textscan" directory="./output" filename="02_pmpm_by_year_state_2a.csv" server="" password="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.claims1" name="02_pmpm_by_year_state_2a.csv" table="[02_pmpm_by_year_state_2a#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="integer" name="yr" ordinal="0" />
+            <column datatype="string" name="members" ordinal="1" />
+            <column datatype="string" name="member_months" ordinal="2" />
+            <column datatype="string" name="total_paid" ordinal="3" />
+            <column datatype="real" name="pmpm" ordinal="4" />
+            <column datatype="string" name="pmpm_ip" ordinal="5" />
+            <column datatype="string" name="pmpm_op" ordinal="6" />
+            <column datatype="string" name="pmpm_carrier" ordinal="7" />
+          </columns>
+        </relation>
+        <metadata-records>
+          <metadata-record class="column">
+            <remote-name>yr</remote-name>
+            <remote-type>3</remote-type>
+            <local-name>[yr]</local-name>
+            <parent-name>[02_pmpm_by_year_state_2a.csv]</parent-name>
+            <remote-alias>yr</remote-alias>
+            <ordinal>0</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>members</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[members]</local-name>
+            <parent-name>[02_pmpm_by_year_state_2a.csv]</parent-name>
+            <remote-alias>members</remote-alias>
+            <ordinal>1</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>member_months</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[member_months]</local-name>
+            <parent-name>[02_pmpm_by_year_state_2a.csv]</parent-name>
+            <remote-alias>member_months</remote-alias>
+            <ordinal>2</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>total_paid</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[total_paid]</local-name>
+            <parent-name>[02_pmpm_by_year_state_2a.csv]</parent-name>
+            <remote-alias>total_paid</remote-alias>
+            <ordinal>3</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>pmpm</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[pmpm]</local-name>
+            <parent-name>[02_pmpm_by_year_state_2a.csv]</parent-name>
+            <remote-alias>pmpm</remote-alias>
+            <ordinal>4</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>pmpm_ip</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[pmpm_ip]</local-name>
+            <parent-name>[02_pmpm_by_year_state_2a.csv]</parent-name>
+            <remote-alias>pmpm_ip</remote-alias>
+            <ordinal>5</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>pmpm_op</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[pmpm_op]</local-name>
+            <parent-name>[02_pmpm_by_year_state_2a.csv]</parent-name>
+            <remote-alias>pmpm_op</remote-alias>
+            <ordinal>6</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>pmpm_carrier</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[pmpm_carrier]</local-name>
+            <parent-name>[02_pmpm_by_year_state_2a.csv]</parent-name>
+            <remote-alias>pmpm_carrier</remote-alias>
+            <ordinal>7</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+        </metadata-records>
+      </connection>
+      <column name="[yr]" datatype="integer" role="dimension" type="nominal" caption="Year" />
+      <column name="[pmpm]" datatype="real" role="measure" type="quantitative" caption="PMPM ($)" />
+    </datasource>
+    <datasource caption="Top 1% share of annual cost" inline="true" name="federated.claims2" version="26.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="04_high_cost_claimants_4a.csv" name="textscan.claims2">
+            <connection class="textscan" directory="./output" filename="04_high_cost_claimants_4a.csv" server="" password="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.claims2" name="04_high_cost_claimants_4a.csv" table="[04_high_cost_claimants_4a#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="integer" name="yr" ordinal="0" />
+            <column datatype="string" name="members" ordinal="1" />
+            <column datatype="string" name="top1pct_members" ordinal="2" />
+            <column datatype="string" name="top1pct_threshold" ordinal="3" />
+            <column datatype="string" name="top1pct_paid" ordinal="4" />
+            <column datatype="string" name="all_paid" ordinal="5" />
+            <column datatype="real" name="top1pct_share_pct" ordinal="6" />
+            <column datatype="string" name="top5pct_share_pct" ordinal="7" />
+            <column datatype="string" name="top10pct_share_pct" ordinal="8" />
+            <column datatype="string" name="avg_cost_top1pct" ordinal="9" />
+            <column datatype="string" name="avg_cost_rest" ordinal="10" />
+            <column datatype="string" name="avg_chronic_top1pct" ordinal="11" />
+            <column datatype="string" name="avg_chronic_rest" ordinal="12" />
+            <column datatype="string" name="ip_pct_of_top1pct_cost" ordinal="13" />
+          </columns>
+        </relation>
+        <metadata-records>
+          <metadata-record class="column">
+            <remote-name>yr</remote-name>
+            <remote-type>3</remote-type>
+            <local-name>[yr]</local-name>
+            <parent-name>[04_high_cost_claimants_4a.csv]</parent-name>
+            <remote-alias>yr</remote-alias>
+            <ordinal>0</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>members</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[members]</local-name>
+            <parent-name>[04_high_cost_claimants_4a.csv]</parent-name>
+            <remote-alias>members</remote-alias>
+            <ordinal>1</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>top1pct_members</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[top1pct_members]</local-name>
+            <parent-name>[04_high_cost_claimants_4a.csv]</parent-name>
+            <remote-alias>top1pct_members</remote-alias>
+            <ordinal>2</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>top1pct_threshold</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[top1pct_threshold]</local-name>
+            <parent-name>[04_high_cost_claimants_4a.csv]</parent-name>
+            <remote-alias>top1pct_threshold</remote-alias>
+            <ordinal>3</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>top1pct_paid</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[top1pct_paid]</local-name>
+            <parent-name>[04_high_cost_claimants_4a.csv]</parent-name>
+            <remote-alias>top1pct_paid</remote-alias>
+            <ordinal>4</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>all_paid</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[all_paid]</local-name>
+            <parent-name>[04_high_cost_claimants_4a.csv]</parent-name>
+            <remote-alias>all_paid</remote-alias>
+            <ordinal>5</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>top1pct_share_pct</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[top1pct_share_pct]</local-name>
+            <parent-name>[04_high_cost_claimants_4a.csv]</parent-name>
+            <remote-alias>top1pct_share_pct</remote-alias>
+            <ordinal>6</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>top5pct_share_pct</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[top5pct_share_pct]</local-name>
+            <parent-name>[04_high_cost_claimants_4a.csv]</parent-name>
+            <remote-alias>top5pct_share_pct</remote-alias>
+            <ordinal>7</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>top10pct_share_pct</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[top10pct_share_pct]</local-name>
+            <parent-name>[04_high_cost_claimants_4a.csv]</parent-name>
+            <remote-alias>top10pct_share_pct</remote-alias>
+            <ordinal>8</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>avg_cost_top1pct</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[avg_cost_top1pct]</local-name>
+            <parent-name>[04_high_cost_claimants_4a.csv]</parent-name>
+            <remote-alias>avg_cost_top1pct</remote-alias>
+            <ordinal>9</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>avg_cost_rest</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[avg_cost_rest]</local-name>
+            <parent-name>[04_high_cost_claimants_4a.csv]</parent-name>
+            <remote-alias>avg_cost_rest</remote-alias>
+            <ordinal>10</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>avg_chronic_top1pct</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[avg_chronic_top1pct]</local-name>
+            <parent-name>[04_high_cost_claimants_4a.csv]</parent-name>
+            <remote-alias>avg_chronic_top1pct</remote-alias>
+            <ordinal>11</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>avg_chronic_rest</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[avg_chronic_rest]</local-name>
+            <parent-name>[04_high_cost_claimants_4a.csv]</parent-name>
+            <remote-alias>avg_chronic_rest</remote-alias>
+            <ordinal>12</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>ip_pct_of_top1pct_cost</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[ip_pct_of_top1pct_cost]</local-name>
+            <parent-name>[04_high_cost_claimants_4a.csv]</parent-name>
+            <remote-alias>ip_pct_of_top1pct_cost</remote-alias>
+            <ordinal>13</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+        </metadata-records>
+      </connection>
+      <column name="[yr]" datatype="integer" role="dimension" type="nominal" caption="Year" />
+      <column name="[top1pct_share_pct]" datatype="real" role="measure" type="quantitative" caption="Share of cost (%)" />
+    </datasource>
+    <datasource caption="First readmissions by window" inline="true" name="federated.claims3" version="26.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="05_readmissions_5b.csv" name="textscan.claims3">
+            <connection class="textscan" directory="./output" filename="05_readmissions_5b.csv" server="" password="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.claims3" name="05_readmissions_5b.csv" table="[05_readmissions_5b#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="string" name="window" ordinal="0" />
+            <column datatype="integer" name="readmissions" ordinal="1" />
+            <column datatype="string" name="avg_readmit_paid" ordinal="2" />
+            <column datatype="string" name="total_readmit_paid" ordinal="3" />
+          </columns>
+        </relation>
+        <metadata-records>
+          <metadata-record class="column">
+            <remote-name>window</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[window]</local-name>
+            <parent-name>[05_readmissions_5b.csv]</parent-name>
+            <remote-alias>window</remote-alias>
+            <ordinal>0</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>readmissions</remote-name>
+            <remote-type>3</remote-type>
+            <local-name>[readmissions]</local-name>
+            <parent-name>[05_readmissions_5b.csv]</parent-name>
+            <remote-alias>readmissions</remote-alias>
+            <ordinal>1</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>avg_readmit_paid</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[avg_readmit_paid]</local-name>
+            <parent-name>[05_readmissions_5b.csv]</parent-name>
+            <remote-alias>avg_readmit_paid</remote-alias>
+            <ordinal>2</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>total_readmit_paid</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[total_readmit_paid]</local-name>
+            <parent-name>[05_readmissions_5b.csv]</parent-name>
+            <remote-alias>total_readmit_paid</remote-alias>
+            <ordinal>3</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+        </metadata-records>
+      </connection>
+      <column name="[window]" datatype="string" role="dimension" type="nominal" caption="Days after discharge" />
+      <column name="[readmissions]" datatype="integer" role="measure" type="quantitative" caption="Readmissions" />
+    </datasource>
+    <datasource caption="Top diagnoses by paid amount" inline="true" name="federated.claims4" version="26.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="03_top_diagnoses_1.csv" name="textscan.claims4">
+            <connection class="textscan" directory="./output" filename="03_top_diagnoses_1.csv" server="" password="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.claims4" name="03_top_diagnoses_1.csv" table="[03_top_diagnoses_1#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="string" name="rnk" ordinal="0" />
+            <column datatype="string" name="icd9" ordinal="1" />
+            <column datatype="string" name="description" ordinal="2" />
+            <column datatype="string" name="claims" ordinal="3" />
+            <column datatype="string" name="members" ordinal="4" />
+            <column datatype="real" name="total_paid" ordinal="5" />
+            <column datatype="string" name="pct_of_total" ordinal="6" />
+            <column datatype="string" name="cum_pct" ordinal="7" />
+            <column datatype="string" name="avg_paid_per_claim" ordinal="8" />
+            <column datatype="string" name="pct_inpatient" ordinal="9" />
+          </columns>
+        </relation>
+        <metadata-records>
+          <metadata-record class="column">
+            <remote-name>rnk</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[rnk]</local-name>
+            <parent-name>[03_top_diagnoses_1.csv]</parent-name>
+            <remote-alias>rnk</remote-alias>
+            <ordinal>0</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>icd9</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[icd9]</local-name>
+            <parent-name>[03_top_diagnoses_1.csv]</parent-name>
+            <remote-alias>icd9</remote-alias>
+            <ordinal>1</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>description</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[description]</local-name>
+            <parent-name>[03_top_diagnoses_1.csv]</parent-name>
+            <remote-alias>description</remote-alias>
+            <ordinal>2</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>claims</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[claims]</local-name>
+            <parent-name>[03_top_diagnoses_1.csv]</parent-name>
+            <remote-alias>claims</remote-alias>
+            <ordinal>3</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>members</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[members]</local-name>
+            <parent-name>[03_top_diagnoses_1.csv]</parent-name>
+            <remote-alias>members</remote-alias>
+            <ordinal>4</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>total_paid</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[total_paid]</local-name>
+            <parent-name>[03_top_diagnoses_1.csv]</parent-name>
+            <remote-alias>total_paid</remote-alias>
+            <ordinal>5</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>pct_of_total</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[pct_of_total]</local-name>
+            <parent-name>[03_top_diagnoses_1.csv]</parent-name>
+            <remote-alias>pct_of_total</remote-alias>
+            <ordinal>6</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>cum_pct</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[cum_pct]</local-name>
+            <parent-name>[03_top_diagnoses_1.csv]</parent-name>
+            <remote-alias>cum_pct</remote-alias>
+            <ordinal>7</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>avg_paid_per_claim</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[avg_paid_per_claim]</local-name>
+            <parent-name>[03_top_diagnoses_1.csv]</parent-name>
+            <remote-alias>avg_paid_per_claim</remote-alias>
+            <ordinal>8</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>pct_inpatient</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[pct_inpatient]</local-name>
+            <parent-name>[03_top_diagnoses_1.csv]</parent-name>
+            <remote-alias>pct_inpatient</remote-alias>
+            <ordinal>9</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+        </metadata-records>
+      </connection>
+      <column name="[description]" datatype="string" role="dimension" type="nominal" caption="Primary diagnosis" />
+      <column name="[total_paid]" datatype="real" role="measure" type="quantitative" caption="Paid amount ($)" />
+    </datasource>
+    <datasource caption="2010 PMPM by condition count" inline="true" name="federated.claims5" version="26.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="06_chronic_vs_non_chronic_6c.csv" name="textscan.claims5">
+            <connection class="textscan" directory="./output" filename="06_chronic_vs_non_chronic_6c.csv" server="" password="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.claims5" name="06_chronic_vs_non_chronic_6c.csv" table="[06_chronic_vs_non_chronic_6c#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="string" name="chronic_conditions" ordinal="0" />
+            <column datatype="string" name="members" ordinal="1" />
+            <column datatype="string" name="avg_paid_per_member" ordinal="2" />
+            <column datatype="real" name="pmpm" ordinal="3" />
+          </columns>
+        </relation>
+        <metadata-records>
+          <metadata-record class="column">
+            <remote-name>chronic_conditions</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[chronic_conditions]</local-name>
+            <parent-name>[06_chronic_vs_non_chronic_6c.csv]</parent-name>
+            <remote-alias>chronic_conditions</remote-alias>
+            <ordinal>0</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>members</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[members]</local-name>
+            <parent-name>[06_chronic_vs_non_chronic_6c.csv]</parent-name>
+            <remote-alias>members</remote-alias>
+            <ordinal>1</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>avg_paid_per_member</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[avg_paid_per_member]</local-name>
+            <parent-name>[06_chronic_vs_non_chronic_6c.csv]</parent-name>
+            <remote-alias>avg_paid_per_member</remote-alias>
+            <ordinal>2</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>pmpm</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[pmpm]</local-name>
+            <parent-name>[06_chronic_vs_non_chronic_6c.csv]</parent-name>
+            <remote-alias>pmpm</remote-alias>
+            <ordinal>3</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+        </metadata-records>
+      </connection>
+      <column name="[chronic_conditions]" datatype="string" role="dimension" type="nominal" caption="Chronic conditions" />
+      <column name="[pmpm]" datatype="real" role="measure" type="quantitative" caption="PMPM ($)" />
+    </datasource>
+  </datasources>
+  <worksheets>
+    <worksheet name="National PMPM by year">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run>National PMPM by year</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="National PMPM by year" name="federated.claims1" />
+          </datasources>
+          <datasource-dependencies datasource="federated.claims1">
+            <column name="[yr]" datatype="integer" role="dimension" type="nominal" caption="Year" />
+            <column name="[pmpm]" datatype="real" role="measure" type="quantitative" caption="PMPM ($)" />
+            <column-instance column="[yr]" derivation="None" name="[none:yr:nk]" pivot="key" type="nominal" />
+            <column-instance column="[pmpm]" derivation="Sum" name="[sum:pmpm:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style />
+        <panes>
+          <pane id="1">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+          </pane>
+        </panes>
+        <rows>[federated.claims1].[sum:pmpm:qk]</rows>
+        <cols>[federated.claims1].[none:yr:nk]</cols>
+      </table>
+      <simple-id uuid="{9B057677-4B3C-58EF-84C6-3CFA5E0F678F}" />
+    </worksheet>
+    <worksheet name="Top 1% share of annual cost">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run>Top 1% share of annual cost</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Top 1% share of annual cost" name="federated.claims2" />
+          </datasources>
+          <datasource-dependencies datasource="federated.claims2">
+            <column name="[yr]" datatype="integer" role="dimension" type="nominal" caption="Year" />
+            <column name="[top1pct_share_pct]" datatype="real" role="measure" type="quantitative" caption="Share of cost (%)" />
+            <column-instance column="[yr]" derivation="None" name="[none:yr:nk]" pivot="key" type="nominal" />
+            <column-instance column="[top1pct_share_pct]" derivation="Sum" name="[sum:top1pct_share_pct:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style />
+        <panes>
+          <pane id="1">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+          </pane>
+        </panes>
+        <rows>[federated.claims2].[sum:top1pct_share_pct:qk]</rows>
+        <cols>[federated.claims2].[none:yr:nk]</cols>
+      </table>
+      <simple-id uuid="{4165DBC2-3E80-551E-94CD-DD06CD5E649D}" />
+    </worksheet>
+    <worksheet name="First readmissions by window">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run>First readmissions by window</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="First readmissions by window" name="federated.claims3" />
+          </datasources>
+          <datasource-dependencies datasource="federated.claims3">
+            <column name="[window]" datatype="string" role="dimension" type="nominal" caption="Days after discharge" />
+            <column name="[readmissions]" datatype="integer" role="measure" type="quantitative" caption="Readmissions" />
+            <column-instance column="[window]" derivation="None" name="[none:window:nk]" pivot="key" type="nominal" />
+            <column-instance column="[readmissions]" derivation="Sum" name="[sum:readmissions:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style />
+        <panes>
+          <pane id="1">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+          </pane>
+        </panes>
+        <rows>[federated.claims3].[sum:readmissions:qk]</rows>
+        <cols>[federated.claims3].[none:window:nk]</cols>
+      </table>
+      <simple-id uuid="{D35A5C73-4EF8-5E00-91CF-C01342E30BE0}" />
+    </worksheet>
+    <worksheet name="Top diagnoses by paid amount">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run>Top diagnoses by paid amount</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Top diagnoses by paid amount" name="federated.claims4" />
+          </datasources>
+          <datasource-dependencies datasource="federated.claims4">
+            <column name="[description]" datatype="string" role="dimension" type="nominal" caption="Primary diagnosis" />
+            <column name="[total_paid]" datatype="real" role="measure" type="quantitative" caption="Paid amount ($)" />
+            <column-instance column="[description]" derivation="None" name="[none:description:nk]" pivot="key" type="nominal" />
+            <column-instance column="[total_paid]" derivation="Sum" name="[sum:total_paid:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style />
+        <panes>
+          <pane id="1">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+          </pane>
+        </panes>
+        <rows>[federated.claims4].[none:description:nk]</rows>
+        <cols>[federated.claims4].[sum:total_paid:qk]</cols>
+      </table>
+      <simple-id uuid="{FB6CFA52-7431-5D3E-8097-6512E3C2B42E}" />
+    </worksheet>
+    <worksheet name="2010 PMPM by condition count">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run>2010 PMPM by condition count</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="2010 PMPM by condition count" name="federated.claims5" />
+          </datasources>
+          <datasource-dependencies datasource="federated.claims5">
+            <column name="[chronic_conditions]" datatype="string" role="dimension" type="nominal" caption="Chronic conditions" />
+            <column name="[pmpm]" datatype="real" role="measure" type="quantitative" caption="PMPM ($)" />
+            <column-instance column="[chronic_conditions]" derivation="None" name="[none:chronic_conditions:nk]" pivot="key" type="nominal" />
+            <column-instance column="[pmpm]" derivation="Sum" name="[sum:pmpm:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style />
+        <panes>
+          <pane id="1">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+          </pane>
+        </panes>
+        <rows>[federated.claims5].[sum:pmpm:qk]</rows>
+        <cols>[federated.claims5].[none:chronic_conditions:nk]</cols>
+      </table>
+      <simple-id uuid="{692B9E57-70C2-5B84-82DB-9A0FD13F41FE}" />
+    </worksheet>
+  </worksheets>
+  <dashboards>
+    <dashboard name="Claims cost and utilization">
+      <size maxheight="1000" maxwidth="1400" minheight="1000" minwidth="1400" sizing-mode="fixed" />
+      <zones>
+        <zone h="100000" id="1" type-v2="layout-basic" w="100000" x="0" y="0">
+          <zone h="9000" id="2" type-v2="text" w="100000" x="0" y="0">
+            <formatted-text>
+              <run bold="true" fontsize="16">Claims cost and utilization | CMS DE-SynPUF</run>
+              <run>
+Synthetic data, Sample 1. 2010 claims are incomplete; readmission trends reflect synthetic data generation.</run>
+            </formatted-text>
+          </zone>
+          <zone h="33000" id="3" name="National PMPM by year" w="33333" x="0" y="9000" />
+          <zone h="33000" id="4" name="Top 1% share of annual cost" w="33334" x="33333" y="9000" />
+          <zone h="33000" id="5" name="First readmissions by window" w="33333" x="66667" y="9000" />
+          <zone h="58000" id="6" name="Top diagnoses by paid amount" w="60000" x="0" y="42000" />
+          <zone h="58000" id="7" name="2010 PMPM by condition count" w="40000" x="60000" y="42000" />
+        </zone>
+      </zones>
+      <simple-id uuid="{CD3346F5-522C-574C-A345-792485AAEB19}" />
+    </dashboard>
+  </dashboards>
+  <windows source-height="1000">
+    <window class="worksheet" name="National PMPM by year">
+      <cards>
+        <edge name="top">
+          <strip size="2147483647">
+            <card type="columns" />
+          </strip>
+          <strip size="2147483647">
+            <card type="rows" />
+          </strip>
+          <strip size="2147483647">
+            <card type="title" />
+          </strip>
+        </edge>
+      </cards>
+    </window>
+    <window class="worksheet" name="Top 1% share of annual cost">
+      <cards>
+        <edge name="top">
+          <strip size="2147483647">
+            <card type="columns" />
+          </strip>
+          <strip size="2147483647">
+            <card type="rows" />
+          </strip>
+          <strip size="2147483647">
+            <card type="title" />
+          </strip>
+        </edge>
+      </cards>
+    </window>
+    <window class="worksheet" name="First readmissions by window">
+      <cards>
+        <edge name="top">
+          <strip size="2147483647">
+            <card type="columns" />
+          </strip>
+          <strip size="2147483647">
+            <card type="rows" />
+          </strip>
+          <strip size="2147483647">
+            <card type="title" />
+          </strip>
+        </edge>
+      </cards>
+    </window>
+    <window class="worksheet" name="Top diagnoses by paid amount">
+      <cards>
+        <edge name="top">
+          <strip size="2147483647">
+            <card type="columns" />
+          </strip>
+          <strip size="2147483647">
+            <card type="rows" />
+          </strip>
+          <strip size="2147483647">
+            <card type="title" />
+          </strip>
+        </edge>
+      </cards>
+    </window>
+    <window class="worksheet" name="2010 PMPM by condition count">
+      <cards>
+        <edge name="top">
+          <strip size="2147483647">
+            <card type="columns" />
+          </strip>
+          <strip size="2147483647">
+            <card type="rows" />
+          </strip>
+          <strip size="2147483647">
+            <card type="title" />
+          </strip>
+        </edge>
+      </cards>
+    </window>
+    <window class="dashboard" name="Claims cost and utilization">
+      <viewpoints>
+        <viewpoint name="National PMPM by year">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="Top 1% share of annual cost">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="First readmissions by window">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="Top diagnoses by paid amount">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="2010 PMPM by condition count">
+          <zoom type="entire-view" />
+        </viewpoint>
+      </viewpoints>
+      <active id="3" />
+    </window>
+  </windows>
+  <explain-data enabled-for-viewer="false" extreme-values-enabled-for-all="false">
+    <explanation-types />
+  </explain-data>
+</workbook>

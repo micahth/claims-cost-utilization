@@ -3,10 +3,31 @@
 SQL analysis of Medicare claims from the free synthetic [CMS DE-SynPUF](https://www.cms.gov/data-research/statistics-trends-and-reports/medicare-claims-synthetic-public-use-files) dataset (Sample 1, 2008-2010; ~116K members, 66.8K inpatient and 790.8K outpatient claims). Written in DuckDB SQL (window functions, self-joins, `ROLLUP`, `FILTER`).
 
 ```bash
-pip install duckdb pandas
+python -m pip install -r requirements.txt
 python scripts/download_data.py   # -> data/raw/
 python scripts/run_analysis.py    # runs sql/*.sql, writes output/*.csv
+python -m pytest
 ```
+
+## Tableau dashboard
+
+Open `claims_dashboard.twb` in Tableau Desktop or Tableau Public (2026.1 or later)
+from the repository root. It uses the committed aggregate CSVs in `output/`; keep
+that folder alongside the workbook. If Tableau cannot resolve the relative
+connections, edit each data source and point it to the matching CSV in `output/`.
+The workbook includes national PMPM, high-cost share, readmission timing,
+diagnosis spend, and 2010 chronic-condition cost views. It uses synthetic data;
+the 2010 claims history is incomplete and readmission trends are artifacts.
+To regenerate the workbook after changing its configuration, run
+`python scripts/build_tableau_dashboard.py`. Rerunning the analysis refreshes
+the CSV data, but does not refresh an extract or a separately published workbook.
+For local schema validation, download the 2026.1 XSD from
+[Tableau's schema repository](https://github.com/tableau/tableau-document-schemas/tree/b01c07d0192c2d5ad67e8c48dd3b29b1be5e52f0/schemas/2026_1)
+and run `python scripts/validate_tableau_schema.py claims_dashboard.twb path/to/twb_2026.1.0.xsd`
+with libxml2 installed. Set `TABLEAU_SCHEMA` to that XSD path when running
+pytest to include the schema tests. The validator supplies missing namespace
+import declarations required by libxml2; the schema validates structure, not
+whether Tableau can open or render the workbook.
 
 | File | Question |
 |---|---|
