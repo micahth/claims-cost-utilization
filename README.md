@@ -1,5 +1,17 @@
 # Claims Cost & Utilization Analysis (CMS DE-SynPUF)
 
+> **Dashboard:** _Tableau Public link and screenshot pending publication (needs a Tableau Public login)._
+> <!-- Replace with: [![Dashboard](docs/dashboard.png)](TABLEAU_PUBLIC_URL) -->
+
+## Key findings
+
+1. **PMPM rose 7% from 2008 to 2009** ($355.60 to $380.39). 2010 is excluded from the trend because its data is incomplete.
+2. **Chronic conditions drive cost:** 66.5% of member-years have one and account for 97.3% of cost (PMPM $466 vs. $26, about 18x).
+3. **High cost is episodic:** the top 1% of members take 13.7-17.7% of cost, but only 4-8% stay top-1% the next year.
+4. **30-day readmission rate is 10.2%** (6,767 of 66,460 index stays), spread evenly across the four weekly windows.
+
+_2010 figures are understated (incomplete claims) and are not comparable with 2008-2009; see Caveats._
+
 
 SQL analysis of Medicare claims from the free synthetic [CMS DE-SynPUF](https://www.cms.gov/data-research/statistics-trends-and-reports/medicare-claims-synthetic-public-use-files) dataset (Sample 1, 2008-2010; ~116K members, 66.8K inpatient and 790.8K outpatient claims). Written in DuckDB SQL (window functions, self-joins, `ROLLUP`, `FILTER`).
 
@@ -48,7 +60,7 @@ whether Tableau can open or render the workbook.
 
 ## Results
 
-**1. PMPM** (all members): 2008 **$355.60**, 2009 **$380.39** (+7%), 2010 **$224.46**. The 2010 drop is a data artifact (see caveats). By state (states with ≥500 members), 2009 ranges from NE $471 / IN $455 / MD $447 at the top to OR $250 / RI $236 at the bottom, about 1.2x the national figure at the top. Full table: `output/02_pmpm_by_year_state_2b.csv`.
+**1. PMPM** (all members): 2008 **$355.60**, 2009 **$380.39** (+7%), 2010 **$224.46\*** (\*incomplete data, understated, not comparable; excluded from the headline trend. The apparent 41% drop is an artifact, see caveats). By state (states with ≥500 members), 2009 ranges from NE $471 / IN $455 / MD $447 at the top to OR $250 / RI $236 at the bottom, about 1.2x the national figure at the top. Full table: `output/02_pmpm_by_year_state_2b.csv`.
 
 **2. Top 10 diagnoses** (primary dx, IP+OP claims; top 10 = 19.5% of spend):
 1. V57.89 rehabilitation care (3.4%)
