@@ -34,8 +34,13 @@ The published dashboard was built in Tableau using the aggregate CSVs in
 `output/`. Rerunning the analysis refreshes those CSVs, but not the published
 dashboard.
 
-The generated `claims_dashboard.twb` is separate from the published dashboard
-and currently fails to open in Tableau. Its generator is
+`claims_dashboard.twbx` is a packaged copy of the published dashboard with
+embedded data extracts. Open it in Tableau Public or Tableau Desktop 2026.3.2
+or later. The extracts are a snapshot and do not automatically refresh when
+the CSVs change.
+
+The generated `claims_dashboard.twb` is a separate legacy workbook and
+currently fails to open in Tableau. Its generator is
 `scripts/build_tableau_dashboard.py`.
 For local schema validation, download the 2026.1 XSD from
 [Tableau's schema repository](https://github.com/tableau/tableau-document-schemas/tree/b01c07d0192c2d5ad67e8c48dd3b29b1be5e52f0/schemas/2026_1)
