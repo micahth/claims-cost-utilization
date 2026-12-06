@@ -1,4 +1,6 @@
 import csv
+import re
+import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -6,6 +8,30 @@ from scripts.build_tableau_dashboard import VIEWS
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_packaged_dashboard_contains_its_extracts():
+    with zipfile.ZipFile(ROOT / "claims_dashboard.twbx") as package:
+        assert package.testzip() is None
+        files = set(package.namelist())
+        workbooks = [name for name in files if name.endswith(".twb")]
+        assert len(workbooks) == 1
+        content = package.read(workbooks[0])
+        workbook = ET.fromstring(content)
+
+        assert len(workbook.findall("./worksheets/worksheet")) == 5
+        assert len(workbook.findall("./dashboards/dashboard")) == 1
+        sources = workbook.findall("./datasources/datasource")
+        assert len(sources) == 5
+        for source in sources:
+            extract = source.find("./extract")
+            assert extract is not None and extract.get("enabled") == "true"
+            connection = extract.find("./connection")
+            assert connection is not None and connection.get("class") == "hyper"
+            assert connection.get("dbname") in files
+
+        assert not re.search(rb"(?i)[a-z]:[/\\]users[/\\]", content)
+        assert not re.search(rb"WorkbookFingerprinting\.true\.\.\.[^=]*(?:machine|author)-id=", content)
 
 
 def test_dashboard_connections_and_sheets_reference_existing_data():
