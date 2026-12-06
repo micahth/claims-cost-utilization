@@ -1,7 +1,6 @@
 # Claims Cost & Utilization Analysis (CMS DE-SynPUF)
 
-> **Dashboard:** _Tableau Public link and screenshot pending publication (needs a Tableau Public login)._
-> <!-- Replace with: [![Dashboard](docs/dashboard.png)](TABLEAU_PUBLIC_URL) -->
+> **Dashboard:** [Explore the interactive dashboard on Tableau Public](https://public.tableau.com/app/profile/micah.holmquist3093/viz/ClaimsCostandUtilization/Dashboard1).
 
 ## Key findings
 
@@ -24,16 +23,20 @@ python -m pytest
 
 ## Tableau dashboard
 
-Open `claims_dashboard.twb` in Tableau Desktop or Tableau Public (2026.1 or later)
-from the repository root. It uses the committed aggregate CSVs in `output/`; keep
-that folder alongside the workbook. If Tableau cannot resolve the relative
-connections, edit each data source and point it to the matching CSV in `output/`.
-The workbook includes national PMPM, high-cost share, readmission timing,
+**[Explore the interactive dashboard on Tableau Public](https://public.tableau.com/app/profile/micah.holmquist3093/viz/ClaimsCostandUtilization/Dashboard1).**
+
+![Tableau Public screenshot of the claims cost and utilization dashboard](images/tableau-dashboard.png)
+
+The dashboard includes national PMPM, high-cost share, readmission timing,
 diagnosis spend, and 2010 chronic-condition cost views. It uses synthetic data;
 the 2010 claims history is incomplete and readmission trends are artifacts.
-To regenerate the workbook after changing its configuration, run
-`python scripts/build_tableau_dashboard.py`. Rerunning the analysis refreshes
-the CSV data, but does not refresh an extract or a separately published workbook.
+The published dashboard was built in Tableau using the aggregate CSVs in
+`output/`. Rerunning the analysis refreshes those CSVs, but not the published
+dashboard.
+
+The generated `claims_dashboard.twb` is separate from the published dashboard
+and currently fails to open in Tableau. Its generator is
+`scripts/build_tableau_dashboard.py`.
 For local schema validation, download the 2026.1 XSD from
 [Tableau's schema repository](https://github.com/tableau/tableau-document-schemas/tree/b01c07d0192c2d5ad67e8c48dd3b29b1be5e52f0/schemas/2026_1)
 and run `python scripts/validate_tableau_schema.py claims_dashboard.twb path/to/twb_2026.1.0.xsd`
