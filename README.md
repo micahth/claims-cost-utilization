@@ -1,7 +1,6 @@
 # Claims Cost & Utilization Analysis (CMS DE-SynPUF)
 
-> **Dashboard:** _Tableau Public link and screenshot pending publication (needs a Tableau Public login)._
-> <!-- Replace with: [![Dashboard](docs/dashboard.png)](TABLEAU_PUBLIC_URL) -->
+> **Dashboard:** [Explore the interactive dashboard on Tableau Public](https://public.tableau.com/app/profile/micah.holmquist3093/viz/ClaimsCostandUtilization/Dashboard1).
 
 ## Key findings
 
