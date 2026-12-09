@@ -1,6 +1,6 @@
 # Claims Cost & Utilization Analysis (CMS DE-SynPUF)
 
-> **Dashboard:** [Explore the interactive dashboard on Tableau Public](https://public.tableau.com/app/profile/micah.holmquist3093/viz/ClaimsCostandUtilization/Dashboard1).
+> **Dashboard:** [Explore the interactive dashboard on Tableau Public](https://public.tableau.com/app/profile/micah.holmquist3093/viz/claims_dashboard/Dashboard1?publish=yes).
 
 ## Key findings
 
@@ -23,7 +23,7 @@ python -m pytest
 
 ## Tableau dashboard
 
-**[Explore the interactive dashboard on Tableau Public](https://public.tableau.com/app/profile/micah.holmquist3093/viz/ClaimsCostandUtilization/Dashboard1).**
+**[Explore the interactive dashboard on Tableau Public](https://public.tableau.com/app/profile/micah.holmquist3093/viz/claims_dashboard/Dashboard1?publish=yes).**
 
 ![Tableau Public screenshot of the claims cost and utilization dashboard](images/tableau-dashboard.png)
 
