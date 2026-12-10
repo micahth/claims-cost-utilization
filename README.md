@@ -18,9 +18,28 @@ can these records reliably tell us?
 3. **Costs are concentrated, but high-cost status is episodic.** The top 1%
    accounted for 13.7–17.7% of annual cost, yet only 8.4% (2008→2009) and
    4.0% (2009→2010) remained in the top 1% the following year.
-4. **The 30-day readmission rate was 10.2%.** That represents 6,767 of 66,460
-   index stays; counting only the next admission gives a 9.7% sensitivity
-   estimate.
+4. **Readmissions are spread across the whole 30 days.** First readmissions
+   fall evenly across the four weekly windows (1,955 in days 1–7; 1,647 in
+   days 22–30). The pooled 30-day rate is 10.2% (6,767 of 66,460 index stays),
+   but it is illustrative only: synthetic claim timing makes the rate fall
+   from year to year (see Limitations).
+
+## What a health plan would do with this
+
+These are synthetic records, so the recommendations show how a plan would act
+on the same analysis run on its own claims.
+
+1. **Target care management by chronic-condition burden, not last year's
+   spend.** Only 4–8% of top-1% members stay in the top 1% the next year,
+   while PMPM climbs steadily with condition count ($33 with none, $725 with
+   six or more in 2010).
+2. **Start with kidney disease, COPD and stroke.** These conditions carry the
+   largest cost multiples (4.2x, 3.2x and 2.9x).
+3. **Follow up for the full month after discharge.** Because readmissions are
+   spread evenly across the 30 days, a single 7-day follow-up call would miss
+   most of them. Each readmission costs about $10K.
+4. **Focus on avoidable hospital stays.** Inpatient care is 85–91% of top-1%
+   members' cost.
 
 ## Skills
 
@@ -75,13 +94,12 @@ chronic versus non-chronic costs. The pipeline exports each query result to
 
 ## Dashboard and figures
 
-**[Explore the interactive dashboard on Tableau Public](https://public.tableau.com/app/profile/micah.holmquist3093/viz/claims_dashboard/Dashboard1?publish=yes).**
+**[Explore the interactive dashboard on Tableau Public](https://public.tableau.com/app/profile/micah.holmquist3093/viz/claims_dashboard/Dashboard1).**
 
 ![Tableau Public screenshot of the claims cost and utilization dashboard](images/tableau-dashboard.png)
 
-The dashboard includes national PMPM, high-cost share, readmission timing,
-diagnosis spend, and 2010 chronic-condition cost views. `claims_dashboard.twbx`
-is a packaged copy of the published dashboard with embedded extracts; open it
-in Tableau Public or Tableau Desktop 2026.3.2 or later. The generated
-`claims_dashboard.twb` is a separate legacy workbook and currently fails to
-open; its generator is `scripts/build_tableau_dashboard.py`.
+The dashboard shows national PMPM, top-1% cost share, readmission timing,
+diagnosis spend, and 2010 cost by chronic-condition count.
+`claims_dashboard.twbx` is a packaged copy of the published dashboard with
+embedded extracts; open it in Tableau Public or Tableau Desktop 2026.3.2 or
+later.
