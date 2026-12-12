@@ -62,6 +62,8 @@ SELECT
        WHEN days_to_readmit <= 21 THEN '15-21 days'
        ELSE '22-30 days' END         AS window,
   COUNT(*)                           AS readmissions,
+  ROUND(COUNT(*)::DOUBLE / CASE WHEN MIN(days_to_readmit) > 21 THEN 9 ELSE 7 END, 1)
+                                     AS readmissions_per_day,
   ROUND(AVG(readmit_paid), 0)        AS avg_readmit_paid,
   ROUND(SUM(readmit_paid), 0)        AS total_readmit_paid
 FROM pairs
