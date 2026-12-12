@@ -56,17 +56,24 @@ WITH pairs AS (
                         AND i1.discharge_dt + INTERVAL 30 DAY
   WHERE i1.discharge_dt <= DATE '2010-12-31' - INTERVAL 30 DAY
 )
-SELECT
-  CASE WHEN days_to_readmit <= 7  THEN '1-7 days'
+,
+bucketed AS (
+  SELECT *,
+    CASE WHEN days_to_readmit <= 7  THEN '1-7 days'
        WHEN days_to_readmit <= 14 THEN '8-14 days'
        WHEN days_to_readmit <= 21 THEN '15-21 days'
-       ELSE '22-30 days' END         AS window,
-  COUNT(*)                           AS readmissions,
-  ROUND(AVG(readmit_paid), 0)        AS avg_readmit_paid,
-  ROUND(SUM(readmit_paid), 0)        AS total_readmit_paid
-FROM pairs
-WHERE nth = 1
-GROUP BY 1
+       ELSE '22-30 days' END AS "window",
+    CASE WHEN days_to_readmit <= 21 THEN 7 ELSE 9 END AS days_in_window
+  FROM pairs
+  WHERE nth = 1
+)
+SELECT "window", MIN(days_to_readmit) AS window_order, days_in_window,
+  COUNT(*) AS readmissions,
+  ROUND(COUNT(*)::DOUBLE / days_in_window, 1) AS readmissions_per_day,
+  ROUND(AVG(readmit_paid), 0) AS avg_readmit_paid,
+  ROUND(SUM(readmit_paid), 0) AS total_readmit_paid
+FROM bucketed
+GROUP BY "window", days_in_window
 ORDER BY MIN(days_to_readmit);
 
 -- 5c. Readmission rate by index primary diagnosis (top 10 by volume, >= 100 stays)
