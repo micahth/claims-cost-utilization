@@ -66,7 +66,10 @@ One row per beneficiary per source beneficiary summary year (2008-2010).
 - **PMPM:** `SUM(paid_total) / SUM(member_months)`, excluding zero-month members.
 - **Chronic:** At least one of the 11 chronic-condition flags is true in the member-year.
 - **Readmission:** A subsequent inpatient admission for the same member 1-30 days after an index discharge. Same-day admissions are transfers and are excluded.
-- **Top 1%:** Members ranked by annual `paid_total`; ties are not guaranteed and membership is determined by row rank.
+- **Top 1%:** Members ranked by annual `paid_total`, breaking ties by member ID; membership is determined by row rank.
+- **Next-year segments:** 2008 chronic-condition count linked to 2009 top-1%
+  spending, ranked across all eligible 2009 members before joining. Both
+  member-years must have positive Part A months; lift uses the linked population.
 
 ## Source caveats
 
@@ -74,3 +77,5 @@ One row per beneficiary per source beneficiary summary year (2008-2010).
 - ICD-9 leading zeros were stripped from the source CSVs.
 - Beneficiary birth dates and the claim `CLM_ID` field are mangled; this analysis uses surrogate keys and does not infer age.
 - The 2010 claim history is incomplete; cost and utilization results for 2010 should be interpreted cautiously.
+- Diagnosis spend excludes carrier/physician claims. Year-to-year associations
+  are weakened by the synthetic data generation and do not establish predictive performance.

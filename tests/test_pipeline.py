@@ -49,3 +49,59 @@ def test_project_has_dependency_and_documentation_files():
     assert "duckdb==1.4.1" in requirements
     assert (ROOT / ".github" / "workflows" / "ci.yml").is_file()
     assert (ROOT / "DATA_DICTIONARY.md").is_file()
+
+
+def test_next_year_segments_and_chronic_chart_use_complete_years():
+    con = duckdb.connect(":memory:")
+    flags = [
+        "has_alzheimers", "has_chf", "has_ckd", "has_cancer", "has_copd",
+        "has_depression", "has_diabetes", "has_ihd", "has_osteoporosis",
+        "has_ra_oa", "has_stroke_tia",
+    ]
+    flag_columns = ", ".join(
+        f"(id = 0 AND {i} < 6) AS {flag}" for i, flag in enumerate(flags)
+    )
+    con.execute(f"""
+        CREATE TABLE member_year AS
+        SELECT yr, CAST(id AS VARCHAR) AS member_id,
+          CASE WHEN yr = 2008 AND id = 2 THEN 0 ELSE 10 END AS member_months,
+          CASE WHEN id = 0 THEN 1000 ELSE 100 END AS paid_total,
+          {flag_columns}
+        FROM (
+          SELECT 2009 AS yr, range AS id FROM range(100)
+          UNION ALL SELECT 2008, range FROM range(3)
+          UNION ALL SELECT 2008, 101
+          UNION ALL SELECT 2010, 0
+        )
+    """)
+    try:
+        segment_sql = (ROOT / "sql" / "07_next_year_segmentation.sql").read_text()
+        segments = con.execute(segment_sql).fetchall()
+        assert segments == [("0", 1, 0, 0.0, 0.0), ("6+", 1, 1, 100.0, 2.0)]
+
+        chronic_sql = list(statements(ROOT / "sql" / "06_chronic_vs_non_chronic.sql"))[2]
+        rows = con.execute(chronic_sql).fetchall()
+        assert rows == [("0", 99, 100.0, 10.0), ("6+", 1, 1000.0, 100.0)]
+    finally:
+        con.close()
+
+
+def test_readmission_windows_normalize_for_unequal_lengths():
+    con = duckdb.connect(":memory:")
+    con.execute("""
+        CREATE TABLE inpatient_claims AS
+        SELECT * FROM (VALUES
+          (1, 'a', DATE '2009-01-01', DATE '2009-01-02', 100),
+          (2, 'a', DATE '2009-01-03', DATE '2009-01-04', 200),
+          (3, 'b', DATE '2009-01-01', DATE '2009-01-02', 100),
+          (4, 'b', DATE '2009-02-01', DATE '2009-02-02', 300)
+        ) AS t(claim_key, member_id, admit_dt, discharge_dt, paid_amt)
+    """)
+    try:
+        timing_sql = list(statements(ROOT / "sql" / "05_readmissions.sql"))[2]
+        assert con.execute(timing_sql).fetchall() == [
+            ("1-7 days", 1, 7, 1, 0.1, 200.0, 200),
+            ("22-30 days", 30, 9, 1, 0.1, 300.0, 300),
+        ]
+    finally:
+        con.close()

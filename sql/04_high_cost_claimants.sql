@@ -8,7 +8,7 @@ WITH ranked AS (
     (has_alzheimers::INT + has_chf::INT + has_ckd::INT + has_cancer::INT + has_copd::INT
      + has_depression::INT + has_diabetes::INT + has_ihd::INT + has_osteoporosis::INT
      + has_ra_oa::INT + has_stroke_tia::INT) AS chronic_cnt,
-    ROW_NUMBER() OVER (PARTITION BY yr ORDER BY paid_total DESC) AS rn,
+    ROW_NUMBER() OVER (PARTITION BY yr ORDER BY paid_total DESC, member_id) AS rn,
     COUNT(*)     OVER (PARTITION BY yr)                          AS n
   FROM member_year
   WHERE member_months > 0
@@ -37,7 +37,7 @@ ORDER BY yr;
 -- top 1% in year N+1? (Self-join on member across consecutive years.)
 WITH ranked AS (
   SELECT yr, member_id,
-         ROW_NUMBER() OVER (PARTITION BY yr ORDER BY paid_total DESC) <=
+         ROW_NUMBER() OVER (PARTITION BY yr ORDER BY paid_total DESC, member_id) <=
            CEIL(0.01 * COUNT(*) OVER (PARTITION BY yr)) AS is_top1
   FROM member_year
   WHERE member_months > 0

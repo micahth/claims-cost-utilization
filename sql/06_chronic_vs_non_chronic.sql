@@ -53,7 +53,7 @@ FROM pm c JOIN pm n ON n.yr = c.yr AND NOT n.is_chronic
 WHERE c.is_chronic
 ORDER BY c.yr;
 
--- 6c. Dose-response: cost by number of chronic conditions (2010)
+-- 6c. Dose-response: cost by number of chronic conditions (2009)
 SELECT
   CASE WHEN chronic_cnt >= 6 THEN '6+' ELSE CAST(chronic_cnt AS VARCHAR) END AS chronic_conditions,
   COUNT(*)                                        AS members,
@@ -64,7 +64,7 @@ FROM (
     (has_alzheimers::INT + has_chf::INT + has_ckd::INT + has_cancer::INT + has_copd::INT
      + has_depression::INT + has_diabetes::INT + has_ihd::INT + has_osteoporosis::INT
      + has_ra_oa::INT + has_stroke_tia::INT) AS chronic_cnt
-  FROM member_year WHERE member_months > 0 AND yr = 2010
+  FROM member_year WHERE member_months > 0 AND yr = 2009
 )
 GROUP BY 1
 ORDER BY MIN(chronic_cnt);

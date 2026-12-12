@@ -1,5 +1,5 @@
-window,readmissions,avg_readmit_paid,total_readmit_paid
-1-7 days,1955,9714.0,18990780.0
-8-14 days,1705,10193.0,17378280.0
-15-21 days,1460,9615.0,14038260.0
-22-30 days,1647,10015.0,16495030.0
+window,window_order,days_in_window,readmissions,readmissions_per_day,avg_readmit_paid,total_readmit_paid
+1-7 days,1,7,1955,279.3,9714.0,18990780.0
+8-14 days,8,7,1705,243.6,10193.0,17378280.0
+15-21 days,15,7,1460,208.6,9615.0,14038260.0
+22-30 days,22,9,1647,183.0,10015.0,16495030.0
