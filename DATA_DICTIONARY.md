@@ -64,8 +64,9 @@ One row per beneficiary per source beneficiary summary year (2008-2010).
 ## Key definitions
 
 - **PMPM:** `SUM(paid_total) / SUM(member_months)`, excluding zero-month members.
-- **Chronic:** At least one of the 11 chronic-condition flags is true in the member-year.
+- **Chronic:** At least one of the 11 claims-derived chronic-condition flags is true in the member-year; comparisons with unflagged members are affected by claims availability.
 - **Readmission:** A subsequent inpatient admission for the same member 1-30 days after an index discharge. Same-day admissions are transfers and are excluded.
+- **Readmissions per day:** First readmissions in each window divided by its duration (7 days for the first three windows, 9 for days 22-30); not a risk-adjusted rate.
 - **Top 1%:** Members ranked by annual `paid_total`; ties are not guaranteed and membership is determined by row rank.
 
 ## Source caveats

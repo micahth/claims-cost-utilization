@@ -11,35 +11,42 @@ can these records reliably tell us?
 1. **PMPM rose 7% from 2008 to 2009.** It increased from $355.60 to $380.39.
    The incomplete 2010 figure ($224.46) is not comparable and is excluded
    from the trend.
-2. **Chronic conditions account for nearly all measured costs.** 66.5% of
-   member-years had at least one chronic condition and accounted for 97.3% of
-   cost; PMPM was $466 versus $26 for member-years without a condition.
-   Separately, the top 10 primary diagnoses account for 19.5% of claim spend.
-3. **Costs are concentrated, but high-cost status is episodic.** The top 1%
-   accounted for 13.7–17.7% of annual cost, yet only 8.4% (2008→2009) and
-   4.0% (2009→2010) remained in the top 1% the following year.
-4. **Readmissions are spread across the whole 30 days.** First readmissions
-   fall evenly across the four weekly windows (1,955 in days 1–7; 1,647 in
-   days 22–30). The pooled 30-day rate is 10.2% (6,767 of 66,460 index stays),
-   but it is illustrative only: synthetic claim timing makes the rate fall
-   from year to year (see Limitations).
+2. **PMPM rises with chronic-condition count.** In partial 2010 it ranges
+   from $32 with no flagged conditions to $725 with six or more. This is
+   descriptive, not causal: flags are claims-derived, so members without
+   claims cannot acquire flags. The often-cited 97.3% cost share for flagged
+   member-years is largely mechanical; the overall no-flag median cost is $0.
+   The top 10 primary diagnoses account for 19.5% of claim spend.
+3. **Costs are concentrated; persistence is uncertain.** The top 1% accounted
+   for 13.7–17.7% of cost in 2008–2009. Only 8.4% (2008→2009) and 4.0%
+   (2009→partial 2010) stayed in the top 1%, but this low persistence is a
+   likely synthetic-data artifact, not evidence that high costs are episodic.
+4. **Readmissions are most frequent per day in the first week.** First
+   readmissions average 279.3, 243.6, 208.6 and 183.0 per day in days 1–7,
+   8–14, 15–21 and 22–30, respectively. The last window has nine days, so
+   the first week is about 53% busier per day. Still, 71.1% occur after day 7.
+   The pooled 30-day rate is 10.2% (6,767 of 66,460 index stays), including
+   partial 2010; synthetic timing makes it illustrative only.
 
 ## What a health plan would do with this
 
 These are synthetic records, so the recommendations show how a plan would act
 on the same analysis run on its own claims.
 
-1. **Target care management by chronic-condition burden, not last year's
-   spend.** Only 4–8% of top-1% members stay in the top 1% the next year,
-   while PMPM climbs steadily with condition count ($33 with none, $725 with
-   six or more in 2010).
-2. **Start with kidney disease, COPD and stroke.** These conditions carry the
-   largest cost multiples (4.2x, 3.2x and 2.9x).
+1. **Consider both chronic-condition burden and prior spending** when
+   targeting care management, and validate their predictive value on real
+   claims. The synthetic 4–8% persistence figures do not justify discounting
+   last year's spend.
+2. **Investigate kidney disease, ischemic heart disease and COPD.** These
+   conditions carry the largest unadjusted cost multiples in partial 2010
+   (4.2x, 3.3x and 3.2x); claims-derived flags and overlapping conditions
+   limit comparisons.
 3. **Follow up for the full month after discharge.** Because readmissions are
-   spread evenly across the 30 days, a single 7-day follow-up call would miss
-   most of them. Each readmission costs about $10K.
-4. **Focus on avoidable hospital stays.** Inpatient care is 85–91% of top-1%
-   members' cost.
+   concentrated early but 71% occur after day 7, a single early follow-up
+   would not cover the whole risk window. Mean readmission payment is about
+   $10K, not necessarily avoidable cost.
+4. **Investigate hospital spending.** Inpatient care is 85–87% of top-1%
+   members' cost in 2008–2009; this does not establish avoidability.
 
 ## Skills
 
@@ -57,6 +64,7 @@ dependencies, download the source files, run the SQL pipeline, and run tests:
 python -m pip install -r requirements.txt
 python scripts/download_data.py   # downloads to data/raw/
 python scripts/run_analysis.py    # runs sql/*.sql and writes output/*.csv
+python scripts/build_dashboard.py # rebuilds dashboard.html from outputs
 python -m pytest
 ```
 
@@ -82,24 +90,41 @@ chronic versus non-chronic costs. The pipeline exports each query result to
 - **Readmission timing reflects synthetic data generation.** The rate declines
   from 15.5% for 2008 discharges to 4.3% for 2010; this is not a clinical
   trend. The pooled rate is below typical Medicare rates.
+- **High-cost persistence is likely distorted by synthesis.** SynPUF weakens
+  within-person relationships across years; both 4–8% estimates are suspect,
+  especially the transition into partial 2010. Real-claims studies find
+  substantially more persistence, though definitions differ: one
+  [Medicare study](https://pubmed.ncbi.nlm.nih.gov/30615516/) found 28.1% of
+  the top 10% remained there for *both* subsequent years, not the top-1%
+  one-year measure used here. CMS cautions that
+  [DE-SynPUF has limited inferential value](https://www.cms.gov/data-research/statistics-trends-and-reports/medicare-claims-synthetic-public-use-files/cms-2008-2010-data-entrepreneurs-synthetic-public-use-file-de-synpuf).
+- **Chronic-condition comparisons are circular.** CMS flags are based on
+  claims; members without claims cannot have a flag. Their inclusion in the
+  no-condition group inflates the apparent contrast. Condition-count
+  gradients remain descriptive, and comorbidity is not adjusted for.
 - **The source CSVs are lossy.** Claim IDs are in scientific notation, ICD-9
   codes have lost leading zeros, and birth dates are mangled. Surrogate claim
   keys are used; no age analysis is performed.
 - **These are synthetic records.** Use the results to demonstrate methods, not
   to draw conclusions about real Medicare populations. The carrier claims file
   is not loaded; physician spend is captured only in the beneficiary summary.
-- **Dashboard data is a snapshot.** Rerunning the analysis refreshes local CSV
-  outputs but does not refresh the published Tableau dashboard or embedded
-  workbook extracts.
+- **Dashboard data is a snapshot.** Rebuild `dashboard.html` after refreshing
+  CSV outputs. The historical Tableau Public dashboard and packaged workbook
+  are not refreshed by this pipeline and retain the old, misleading charts.
+
+With real claims, risk-adjust comparisons for age, comorbidity and coverage,
+apply a validated planned-readmission exclusion and enrollment/follow-up
+criteria, and load the carrier claims file for physician-level diagnoses,
+services and costs. Beneficiary-summary carrier totals alone cannot support
+that detail.
 
 ## Dashboard and figures
 
-**[Explore the interactive dashboard on Tableau Public](https://public.tableau.com/app/profile/micah.holmquist3093/viz/claims_dashboard/Dashboard1).**
+Open **`dashboard.html`** locally for the current, portable dashboard. It
+shows complete-year PMPM and top-1% shares, daily readmission counts, diagnosis
+spend, and a clearly labeled partial-2010 chronic-condition gradient.
 
-![Tableau Public screenshot of the claims cost and utilization dashboard](images/tableau-dashboard.png)
-
-The dashboard shows national PMPM, top-1% cost share, readmission timing,
-diagnosis spend, and 2010 cost by chronic-condition count.
-`claims_dashboard.twbx` is a packaged copy of the published dashboard with
-embedded extracts; open it in Tableau Public or Tableau Desktop 2026.3.2 or
-later.
+`claims_dashboard.twbx`, the screenshot, and the
+[Tableau Public dashboard](https://public.tableau.com/app/profile/micah.holmquist3093/viz/claims_dashboard/Dashboard1)
+are historical snapshots and have **not** been updated; do not use them for
+the current interpretation.
