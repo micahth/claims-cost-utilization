@@ -47,7 +47,9 @@ def test_dashboard_is_current_and_reports_full_labels():
         assert row["description"] in dashboard
     positions = [dashboard.index(row["description"]) for row in diagnoses]
     assert positions == sorted(positions)
-    assert "$380.39" in dashboard and "10.2%" in dashboard and "13.7%" in dashboard
+    assert "$382.76" in dashboard and "10.2%" in dashboard and "13.7%" in dashboard
+    assert "PMPM rose 5% from 2008 to 2009" in dashboard
+    assert "per Part B month" in dashboard
     assert "279.3" in dashboard and "183.0" in dashboard
     assert "2010 only, partial" in dashboard
 

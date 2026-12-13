@@ -12,7 +12,9 @@ One row per beneficiary per source beneficiary summary year (2008-2010).
 | `yr` | INTEGER | Analysis year: 2008, 2009, or 2010 |
 | `member_id` | VARCHAR | Synthetic beneficiary identifier (`DESYNPUF_ID`) |
 | `state` | VARCHAR | State mapped from SSA state code |
-| `member_months` | INTEGER | Months of Part A coverage (`BENE_HI_CVRAGE_TOT_MONS`) |
+| `death_dt` | DATE | Date of death (`BENE_DEATH_DT`); the source day is always 01, so only month and year are usable |
+| `part_a_months` | INTEGER | Months of Part A (hospital) coverage (`BENE_HI_CVRAGE_TOT_MONS`) |
+| `part_b_months` | INTEGER | Months of Part B (medical) coverage (`BENE_SMI_CVRAGE_TOT_MONS`) |
 | `has_alzheimers` | BOOLEAN | Alzheimer's/dementia CMS chronic-condition flag |
 | `has_chf` | BOOLEAN | Heart failure CMS chronic-condition flag |
 | `has_ckd` | BOOLEAN | Chronic kidney disease CMS chronic-condition flag |
@@ -28,12 +30,14 @@ One row per beneficiary per source beneficiary summary year (2008-2010).
 | `paid_op` | DOUBLE | Medicare-paid outpatient amount in dollars |
 | `paid_carrier` | DOUBLE | Medicare-paid carrier/physician amount in dollars |
 | `paid_total` | DOUBLE | `paid_ip + paid_op + paid_carrier` |
+| `paid_part_a` | DOUBLE | `paid_ip` if `part_a_months > 0`, else 0; the Part A PMPM numerator |
+| `paid_part_b` | DOUBLE | `paid_op + paid_carrier` if `part_b_months > 0`, else 0; the Part B PMPM numerator |
 
 ## Derived table: `inpatient_claims`
 
 | Column | Type | Description |
 |---|---|---|
-| `claim_key` | BIGINT | Surrogate key; the source `CLM_ID` is lossy in the public CSV |
+| `claim_key` | BIGINT | Surrogate key, numbered in order of source columns so it is the same on every run; the source `CLM_ID` is lossy in the public CSV |
 | `member_id` | VARCHAR | Synthetic beneficiary identifier |
 | `admit_dt` | DATE | Inpatient admission date |
 | `discharge_dt` | DATE | Inpatient discharge date |
@@ -46,7 +50,7 @@ One row per beneficiary per source beneficiary summary year (2008-2010).
 
 | Column | Type | Description |
 |---|---|---|
-| `claim_key` | BIGINT | Surrogate outpatient claim key |
+| `claim_key` | BIGINT | Surrogate outpatient claim key, stable across runs like the inpatient key |
 | `member_id` | VARCHAR | Synthetic beneficiary identifier |
 | `service_dt` | DATE | Outpatient service date |
 | `paid_amt` | DOUBLE | Medicare-paid claim amount in dollars |
@@ -63,11 +67,12 @@ One row per beneficiary per source beneficiary summary year (2008-2010).
 
 ## Key definitions
 
-- **PMPM:** `SUM(paid_total) / SUM(member_months)`, excluding zero-month members.
+- **PMPM:** `SUM(paid_part_a) / SUM(part_a_months) + SUM(paid_part_b) / SUM(part_b_months)`, over member-years with any Part A or B months. Part A PMPM and Part B PMPM are also reported separately.
 - **Chronic:** At least one of the 11 claims-derived chronic-condition flags is true in the member-year; comparisons with unflagged members are affected by claims availability.
 - **Readmission:** A subsequent inpatient admission for the same member 1-30 days after an index discharge. Same-day admissions are transfers and are excluded.
 - **Readmissions per day:** First readmissions in each window divided by its duration (7 days for the first three windows, 9 for days 22-30); not a risk-adjusted rate.
-- **Top 1%:** Members ranked by annual `paid_total`; ties are not guaranteed and membership is determined by row rank.
+- **Top 1%:** Members ranked by annual `paid_total`, with `member_id` breaking ties so membership is the same on every run.
+- **Persistence groups:** Each top-1% member in year N is still top 1%, below top 1%, died in year N, or not enrolled in N+1. In this sample every leaver died.
 
 ## Source caveats
 

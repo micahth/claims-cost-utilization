@@ -1,0 +1,114 @@
+"""Checks for PMPM denominators, persistence groups, and stable claim keys."""
+import csv
+from pathlib import Path
+
+import duckdb
+
+from scripts.run_analysis import statements
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+MEMBER_YEAR = """
+    CREATE TABLE member_year (
+        yr INTEGER, member_id VARCHAR, death_dt DATE,
+        part_a_months INTEGER, part_b_months INTEGER,
+        paid_ip DOUBLE, paid_op DOUBLE, paid_carrier DOUBLE, paid_total DOUBLE,
+        paid_part_a DOUBLE, paid_part_b DOUBLE
+    )
+"""
+
+
+def add_member(con, yr, member_id, a, b, ip, op, car, death_dt=None):
+    con.execute(
+        "INSERT INTO member_year VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [yr, member_id, death_dt, a, b, ip, op, car, ip + op + car,
+         ip if a > 0 else 0, op + car if b > 0 else 0],
+    )
+
+
+def test_pmpm_divides_each_piece_by_its_own_coverage_months():
+    sql = list(statements(ROOT / "sql" / "02_pmpm_by_year_state.sql"))[0]
+    con = duckdb.connect(":memory:")
+    try:
+        con.execute(MEMBER_YEAR)
+        # Member 1 has Part A all year but Part B for only 6 months.
+        add_member(con, 2008, "1", 12, 6, 1200, 300, 300)
+        # Member 2 has both parts all year.
+        add_member(con, 2008, "2", 12, 12, 0, 600, 600)
+        row = con.execute(sql).fetchdf().iloc[0]
+    finally:
+        con.close()
+    assert row["pmpm_part_a"] == 50.0   # 1,200 / 24 Part A months
+    assert row["pmpm_part_b"] == 100.0  # 1,800 / 18 Part B months
+    assert row["pmpm"] == 150.0
+    # The old formula, all spend over Part A months, would give 125.
+    assert row["pmpm_op"] + row["pmpm_carrier"] == row["pmpm_part_b"]
+
+
+def test_persistence_keeps_members_who_die_or_leave():
+    sql = list(statements(ROOT / "sql" / "04_high_cost_claimants.sql"))[1]
+    con = duckdb.connect(":memory:")
+    try:
+        con.execute(MEMBER_YEAR)
+        # 400 members a year puts 4 in the top 1%.
+        for i in range(400):
+            add_member(con, 2008, f"m{i:03}", 12, 12, 0, 0, 10)
+            add_member(con, 2009, f"m{i:03}", 12, 12, 0, 0, 10)
+        con.execute("DELETE FROM member_year WHERE member_id IN ('m000','m001','m002','m003')")
+        add_member(con, 2008, "m000", 12, 12, 9000, 0, 0)  # stays top 1%
+        add_member(con, 2009, "m000", 12, 12, 9000, 0, 0)
+        add_member(con, 2008, "m001", 12, 12, 8000, 0, 0)  # falls below
+        add_member(con, 2009, "m001", 12, 12, 0, 0, 0)
+        add_member(con, 2008, "m002", 6, 6, 7000, 0, 0, death_dt="2008-06-01")  # dies
+        add_member(con, 2008, "m003", 12, 12, 6000, 0, 0)  # alive, no 2009 coverage
+        add_member(con, 2009, "m003", 0, 0, 0, 0, 0)
+        row = con.execute(sql).fetchdf().iloc[0]
+    finally:
+        con.close()
+    assert row["top1pct_members"] == 4
+    assert (row["still_top1pct"], row["below_top1pct"], row["died"], row["not_enrolled_next_yr"]) == (1, 1, 1, 1)
+    assert row["still_top1pct_pct"] == 25.0
+    assert row["persistence_pct_enrolled"] == 50.0
+
+
+def claim_keys(con, sql, csv_path):
+    con.execute(sql.replace(
+        "data/raw/DE1_0_2008_to_2010_Inpatient_Claims_Sample_1.csv", str(csv_path)
+    ))
+    return con.execute(
+        "SELECT claim_key, member_id, admit_dt, paid_amt FROM inpatient_claims ORDER BY claim_key"
+    ).fetchall()
+
+
+def test_claim_keys_do_not_depend_on_source_row_order(tmp_path):
+    sql = next(s for s in statements(ROOT / "sql" / "01_load.sql")
+               if "TABLE inpatient_claims" in s)
+    header = ["DESYNPUF_ID", "CLM_ID", "SEGMENT", "CLM_FROM_DT", "CLM_THRU_DT", "PRVDR_NUM",
+              "CLM_PMT_AMT", "CLM_ADMSN_DT", "NCH_BENE_DSCHRG_DT", "CLM_UTLZTN_DAY_CNT",
+              "ICD9_DGNS_CD_1", "CLM_DRG_CD"]
+    rows = [
+        # Two claims that tie on every key column except diagnosis.
+        ["B", "5.4E+14", "1", "20090105", "20090107", "P1", "500", "20090105", "20090107", "2", "486", "1"],
+        ["B", "5.4E+14", "1", "20090105", "20090107", "P1", "500", "20090105", "20090107", "2", "4280", "1"],
+        ["A", "5.4E+14", "1", "20080301", "20080305", "P2", "900", "20080301", "20080305", "4", "389", "2"],
+        ["A", "5.4E+14", "1", "20080101", "20080102", "P2", "100", "20080101", "20080102", "1", "5990", "3"],
+    ]
+    forward, backward = tmp_path / "forward.csv", tmp_path / "backward.csv"
+    for path, ordered in ((forward, rows), (backward, rows[::-1])):
+        with path.open("w", newline="") as f:
+            csv.writer(f).writerows([header, *ordered])
+    con = duckdb.connect(":memory:")
+    try:
+        first = claim_keys(con, sql, forward)
+        diagnoses_first = con.execute(
+            "SELECT claim_key, primary_dx FROM inpatient_claims ORDER BY claim_key").fetchall()
+        second = claim_keys(con, sql, backward)
+        diagnoses_second = con.execute(
+            "SELECT claim_key, primary_dx FROM inpatient_claims ORDER BY claim_key").fetchall()
+    finally:
+        con.close()
+    assert first == second
+    assert diagnoses_first == diagnoses_second
+    assert [r[1] for r in first] == ["A", "A", "B", "B"]
+
