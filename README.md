@@ -8,19 +8,24 @@ can these records reliably tell us?
 
 ## Four key findings
 
-1. **PMPM rose 7% from 2008 to 2009.** It increased from $355.60 to $380.39.
-   The incomplete 2010 figure ($224.46) is not comparable and is excluded
-   from the trend.
+1. **PMPM rose 5% from 2008 to 2009.** It increased from $364.03 to $382.76.
+   The incomplete 2010 figure ($227.44) is not comparable and is excluded
+   from the trend. Part A (inpatient) PMPM fell slightly, from $196.90 to
+   $193.64; Part B (outpatient and physician) PMPM rose 13%, from $167.13 to
+   $189.13.
 2. **PMPM rises with chronic-condition count.** In partial 2010 it ranges
-   from $32 with no flagged conditions to $725 with six or more. This is
+   from $34 with no flagged conditions to $726 with six or more. This is
    descriptive, not causal: flags are claims-derived, so members without
    claims cannot acquire flags. The often-cited 97.3% cost share for flagged
    member-years is largely mechanical; the overall no-flag median cost is $0.
    The top 10 primary diagnoses account for 19.5% of claim spend.
 3. **Costs are concentrated; persistence is uncertain.** The top 1% accounted
-   for 13.7–17.7% of cost in 2008–2009. Only 8.4% (2008→2009) and 4.0%
-   (2009→partial 2010) stayed in the top 1%, but this low persistence is a
-   likely synthetic-data artifact, not evidence that high costs are episodic.
+   for 13.7–17.7% of cost in 2008–2009. Only 8.3% (2008→2009) and 4.1%
+   (2009→partial 2010) of top-1% members stayed in the top 1%. Another 0.7%
+   and 1.0% died during the base year; no one else left. Among members still
+   enrolled the next year, persistence is 8.4% and 4.1%. This low persistence
+   is a likely synthetic-data artifact, not evidence that high costs are
+   episodic.
 4. **Readmissions are most frequent per day in the first week.** First
    readmissions average 279.3, 243.6, 208.6 and 183.0 per day in days 1–7,
    8–14, 15–21 and 22–30, respectively. The last window has nine days, so
@@ -39,7 +44,7 @@ on the same analysis run on its own claims.
    last year's spend.
 2. **Investigate kidney disease, ischemic heart disease and COPD.** These
    conditions carry the largest unadjusted cost multiples in partial 2010
-   (4.2x, 3.3x and 3.2x); claims-derived flags and overlapping conditions
+   (4.1x, 3.2x and 3.1x); claims-derived flags and overlapping conditions
    limit comparisons.
 3. **Follow up for the full month after discharge.** Because readmissions are
    concentrated early but 71% occur after day 7, a single early follow-up
@@ -75,7 +80,11 @@ chronic versus non-chronic costs. The pipeline exports each query result to
 
 - **Cost:** Medicare paid (`MEDREIMB_IP + OP + CAR`) from the beneficiary
   summary. Inpatient totals reconcile to within about 2% of inpatient claims.
-- **PMPM:** total paid divided by Part A member months (a ratio of sums).
+- **PMPM:** each piece of spending over months of the coverage that pays for
+  it: inpatient paid over Part A months, plus outpatient and physician paid
+  over Part B months. Each piece is a ratio of sums. A member-year counts if
+  it has any Part A or B months. Spend in a year with no months of the
+  matching coverage is left out (under 0.5% of dollars).
 - **Diagnosis spend:** each claim's payment is attributed to its primary
   diagnosis only.
 - **Chronic:** at least one of the 11 CMS chronic-condition flags in that year.

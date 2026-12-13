@@ -34,7 +34,9 @@ def build():
     diagnoses = sorted(read("03_top_diagnoses_1.csv"), key=lambda r: float(r["total_paid"]), reverse=True)
     chronic = read("06_chronic_vs_non_chronic_6c.csv")
     pooled = next(r for r in read("05_readmissions_5a.csv") if r["discharge_year"] == "ALL")
+    pmpm_2008 = next(r for r in pmpm if r["yr"] == "2008")
     pmpm_2009 = next(r for r in pmpm if r["yr"] == "2009")
+    growth = 100 * (float(pmpm_2009["pmpm"]) / float(pmpm_2008["pmpm"]) - 1)
     share_2009 = next(r for r in share if r["yr"] == "2009")
     dollar = lambda n: f"${n:,.2f}"
     percent = lambda n: f"{n:.1f}%"
@@ -66,12 +68,12 @@ a {{ color: #125b76; }} footer {{ margin-top: 24px; color: #46596a; font-size: .
 <p class="intro">A descriptive snapshot of synthetic Medicare claims, not evidence about real beneficiaries.</p>
 <p class="banner"><strong>Interpret with care:</strong> 2010 claims are incomplete. Readmission timing and high-cost persistence may reflect synthesis rather than clinical patterns. Chronic flags are claims-derived.</p>
 <section class="kpis" aria-label="Key metrics">
-<div class="card"><div class="kpi-label">PMPM · 2009</div><div class="kpi-value">{pmpm_kpi}</div><div class="note">Medicare paid per Part A member month</div></div>
+<div class="card"><div class="kpi-label">PMPM · 2009</div><div class="kpi-value">{pmpm_kpi}</div><div class="note">Inpatient paid per Part A month plus outpatient and physician paid per Part B month</div></div>
 <div class="card"><div class="kpi-label">30-day readmission rate · pooled</div><div class="kpi-value">{readmit_kpi}</div><div class="note">2008–2010; includes partial 2010</div></div>
 <div class="card"><div class="kpi-label">Top 1% cost share · 2009</div><div class="kpi-value">{share_kpi}</div><div class="note">Share of annual beneficiary-summary spending</div></div>
 </section>
 <div class="grid">
-<section class="card"><h2>PMPM rose 7% from 2008 to 2009</h2><p class="note">2010 excluded: incomplete claims.</p><div class="axis"><span>Year</span><span>PMPM</span></div>{pmpm_bars}</section>
+<section class="card"><h2>PMPM rose {growth:.0f}% from 2008 to 2009</h2><p class="note">2010 excluded: incomplete claims.</p><div class="axis"><span>Year</span><span>PMPM</span></div>{pmpm_bars}</section>
 <section class="card"><h2>The top 1% accounted for 14–18% of annual spending</h2><p class="note">Complete years only; shares are rounded.</p><div class="axis"><span>Year</span><span>Share of annual cost</span></div>{share_bars}</section>
 <section class="card"><h2>Readmissions per day decline after the first week</h2><p class="note">First readmission per index stay; pooled 2008–2010 includes partial 2010. The final window is 9 days, not 7.</p><div class="axis"><span>Days after discharge</span><span>Readmissions per day</span></div>{timing_bars}</section>
 <section class="card"><h2>PMPM rises with chronic-condition count</h2><p class="note">2010 only, partial; flags are claims-derived, so the zero-condition comparison is partly mechanical.</p><div class="axis"><span>Condition count</span><span>PMPM</span></div>{chronic_bars}</section>
@@ -80,6 +82,7 @@ a {{ color: #125b76; }} footer {{ margin-top: 24px; color: #46596a; font-size: .
 <footer>Source: checked-in analysis outputs. See <a href="README.md">README</a> for definitions, limitations, and real-claims next steps. Rebuild with <code>python scripts/build_dashboard.py</code>.</footer>
 </main></body></html>
 """.format(
+        growth=growth,
         pmpm_kpi=dollar(float(pmpm_2009["pmpm"])),
         readmit_kpi=f'{float(pooled["readmit_rate_pct"]):.1f}%',
         share_kpi=percent(float(share_2009["top1pct_share_pct"])),

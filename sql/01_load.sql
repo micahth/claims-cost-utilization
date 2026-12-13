@@ -28,7 +28,10 @@ SELECT
   yr,
   DESYNPUF_ID                                   AS member_id,
   COALESCE(d.state, 'Unknown')                  AS state,
-  CAST(BENE_HI_CVRAGE_TOT_MONS AS INTEGER)      AS member_months,   -- Part A coverage months
+  -- Death dates arrive as DD-MM-YYYY with the day set to 01.
+  STRPTIME(NULLIF(BENE_DEATH_DT, ''), '%d-%m-%Y')::DATE AS death_dt,
+  CAST(BENE_HI_CVRAGE_TOT_MONS  AS INTEGER)     AS part_a_months,   -- Part A (hospital) coverage months
+  CAST(BENE_SMI_CVRAGE_TOT_MONS AS INTEGER)     AS part_b_months,   -- Part B (medical) coverage months
   CAST(SP_ALZHDMTA AS INTEGER) = 1              AS has_alzheimers,
   CAST(SP_CHF AS INTEGER) = 1                   AS has_chf,
   CAST(SP_CHRNKIDN AS INTEGER) = 1              AS has_ckd,
@@ -43,15 +46,27 @@ SELECT
   CAST(MEDREIMB_IP  AS DOUBLE)                  AS paid_ip,         -- Medicare-paid inpatient
   CAST(MEDREIMB_OP  AS DOUBLE)                  AS paid_op,         -- outpatient
   CAST(MEDREIMB_CAR AS DOUBLE)                  AS paid_carrier,    -- physician / carrier
-  CAST(MEDREIMB_IP AS DOUBLE) + CAST(MEDREIMB_OP AS DOUBLE) + CAST(MEDREIMB_CAR AS DOUBLE) AS paid_total
+  CAST(MEDREIMB_IP AS DOUBLE) + CAST(MEDREIMB_OP AS DOUBLE) + CAST(MEDREIMB_CAR AS DOUBLE) AS paid_total,
+  -- PMPM numerators matched to their coverage. Inpatient is Part A; hospital
+  -- outpatient and carrier (physician) are both Part B. Spend in a year with
+  -- no months of the matching coverage is left out, like its zero months.
+  CASE WHEN CAST(BENE_HI_CVRAGE_TOT_MONS AS INTEGER) > 0
+       THEN CAST(MEDREIMB_IP AS DOUBLE) ELSE 0 END AS paid_part_a,
+  CASE WHEN CAST(BENE_SMI_CVRAGE_TOT_MONS AS INTEGER) > 0
+       THEN CAST(MEDREIMB_OP AS DOUBLE) + CAST(MEDREIMB_CAR AS DOUBLE) ELSE 0 END AS paid_part_b
 FROM src
 LEFT JOIN dim_state d ON d.ssa_code = LPAD(src.SP_STATE_CODE, 2, '0');
 
 -- Inpatient claims. CLM_ID is corrupted to scientific notation in the public
 -- CSVs (99 distinct values), so a surrogate key is generated instead.
+-- The key is ordered on source columns, ending with the whole row (src), so
+-- each claim gets the same key on every run whatever order DuckDB reads rows.
+-- Rows that tie on everything are identical, so their order cannot matter.
 CREATE OR REPLACE TABLE inpatient_claims AS
 SELECT
-  ROW_NUMBER() OVER ()                                   AS claim_key,
+  ROW_NUMBER() OVER (ORDER BY src.DESYNPUF_ID, src.CLM_FROM_DT, src.CLM_THRU_DT,
+                              src.CLM_ID, src.SEGMENT, src.PRVDR_NUM, src.CLM_PMT_AMT, src)
+                                                         AS claim_key,
   DESYNPUF_ID                                            AS member_id,
   STRPTIME(CLM_ADMSN_DT, '%Y%m%d')::DATE                 AS admit_dt,
   STRPTIME(NCH_BENE_DSCHRG_DT, '%Y%m%d')::DATE           AS discharge_dt,
@@ -59,16 +74,18 @@ SELECT
   CAST(CLM_UTLZTN_DAY_CNT AS INTEGER)                    AS los_days,
   NULLIF(ICD9_DGNS_CD_1, '')                             AS primary_dx,
   CLM_DRG_CD                                             AS drg
-FROM read_csv('data/raw/DE1_0_2008_to_2010_Inpatient_Claims_Sample_1.csv', all_varchar=true);
+FROM read_csv('data/raw/DE1_0_2008_to_2010_Inpatient_Claims_Sample_1.csv', all_varchar=true) src;
 
 CREATE OR REPLACE TABLE outpatient_claims AS
 SELECT
-  ROW_NUMBER() OVER ()                                   AS claim_key,
+  ROW_NUMBER() OVER (ORDER BY src.DESYNPUF_ID, src.CLM_FROM_DT, src.CLM_THRU_DT,
+                              src.CLM_ID, src.SEGMENT, src.PRVDR_NUM, src.CLM_PMT_AMT, src)
+                                                         AS claim_key,
   DESYNPUF_ID                                            AS member_id,
   STRPTIME(CLM_FROM_DT, '%Y%m%d')::DATE                  AS service_dt,
   CAST(CLM_PMT_AMT AS DOUBLE)                            AS paid_amt,
   NULLIF(ICD9_DGNS_CD_1, '')                             AS primary_dx
-FROM read_csv('data/raw/DE1_0_2008_to_2010_Outpatient_Claims_Sample_1.csv', all_varchar=true);
+FROM read_csv('data/raw/DE1_0_2008_to_2010_Outpatient_Claims_Sample_1.csv', all_varchar=true) src;
 
 -- Unified claim view for diagnosis analysis.
 CREATE OR REPLACE VIEW claims AS

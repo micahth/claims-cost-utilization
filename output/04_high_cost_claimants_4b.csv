@@ -1,3 +1,3 @@
-base_year,top1pct_members,still_top1pct_next_yr,persistence_pct
-2008,1103,93,8.4
-2009,1062,43,4.0
+base_year,top1pct_members,still_top1pct,below_top1pct,died,not_enrolled_next_yr,still_top1pct_pct,died_pct,not_enrolled_pct,persistence_pct_enrolled
+2008,1117,93,1016,8,0,8.3,0.7,0.0,8.4
+2009,1086,44,1031,11,0,4.1,1.0,0.0,4.1
