@@ -77,7 +77,7 @@ a {{ color: #125b76; }} footer {{ margin-top: 24px; color: #46596a; font-size: .
 <section class="card"><h2>PMPM rises with chronic-condition count</h2><p class="note">2010 only, partial; flags are claims-derived, so the zero-condition comparison is partly mechanical.</p><div class="axis"><span>Condition count</span><span>PMPM</span></div>{chronic_bars}</section>
 <section class="card wide"><h2>Rehabilitation care leads diagnosis-attributed spending</h2><p class="note">Primary diagnosis only; inpatient and outpatient claims pooled across 2008–2010, including partial 2010.</p><div class="axis"><span>Primary diagnosis</span><span>Total paid</span></div>{diagnosis_bars}</section>
 </div>
-<footer>Source: checked-in analysis outputs. See <a href="README.md">README</a> for definitions, limitations, and real-claims next steps. Rebuild with <code>python scripts/build_dashboard.py</code>.</footer>
+<footer>Source: checked-in analysis outputs. See <a href="https://github.com/micahth/claims-cost-utilization#readme">README</a> for definitions, limitations, and real-claims next steps. Rebuild with <code>python scripts/build_dashboard.py</code>.</footer>
 </main></body></html>
 """.format(
         pmpm_kpi=dollar(float(pmpm_2009["pmpm"])),
