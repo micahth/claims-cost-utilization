@@ -30,6 +30,7 @@ SELECT
   COALESCE(d.state, 'Unknown')                  AS state,
   -- Death dates arrive as DD-MM-YYYY with the day set to 01.
   STRPTIME(NULLIF(BENE_DEATH_DT, ''), '%d-%m-%Y')::DATE AS death_dt,
+  CAST(BENE_ESRD_IND = 'Y' AS BOOLEAN)          AS has_esrd,
   CAST(BENE_HI_CVRAGE_TOT_MONS  AS INTEGER)     AS part_a_months,   -- Part A (hospital) coverage months
   CAST(BENE_SMI_CVRAGE_TOT_MONS AS INTEGER)     AS part_b_months,   -- Part B (medical) coverage months
   CAST(SP_ALZHDMTA AS INTEGER) = 1              AS has_alzheimers,
