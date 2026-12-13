@@ -1,10 +1,13 @@
-"""Checks for PMPM denominators, persistence groups, and stable claim keys."""
+"""Checks for PMPM denominators, persistence groups, stable claim keys, and model metrics."""
 import csv
 from pathlib import Path
 
 import duckdb
+import numpy as np
+import pandas as pd
 
 from scripts.run_analysis import statements
+from scripts.train_model import evaluate
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -112,3 +115,27 @@ def test_claim_keys_do_not_depend_on_source_row_order(tmp_path):
     assert diagnoses_first == diagnoses_second
     assert [r[1] for r in first] == ["A", "A", "B", "B"]
 
+
+def test_evaluate_reports_capture_at_one_percent():
+    n = 200
+    test = pd.DataFrame({
+        "top1pct_next_year": [True, True] + [False] * (n - 2),
+        "paid_total_next_year": [50_000.0, 40_000.0] + [100.0] * (n - 2),
+    })
+    score = np.zeros(n)
+    score[0] = 1.0   # one true positive scored highest
+    score[5] = 0.9   # one false positive scored second
+    result = evaluate("toy", score, test)
+    assert result["flagged_top1pct"] == 2
+    assert result["precision_at_1pct"] == 0.5
+    assert result["recall_at_1pct"] == 0.5
+    assert result["next_yr_cost_share_flagged_pct"] == round(100 * 50_100 / (90_000 + 19_800), 1)
+
+
+def test_checked_in_model_beats_prior_cost_baseline():
+    with (ROOT / "output" / "07_high_cost_model_metrics.csv").open(newline="", encoding="utf-8") as f:
+        rows = {r["model"]: r for r in csv.DictReader(f)}
+    baseline = rows["Baseline: prior-year cost"]
+    for model in ("Logistic regression", "Gradient boosting"):
+        assert float(rows[model]["precision_at_1pct"]) > float(baseline["precision_at_1pct"])
+        assert float(rows[model]["roc_auc"]) > float(baseline["roc_auc"])

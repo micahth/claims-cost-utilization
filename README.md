@@ -3,10 +3,11 @@
 ## Question
 
 How do Medicare spending, chronic-condition burden, high-cost-member
-concentration, and readmissions vary in CMS's synthetic claims sample—and what
-can these records reliably tell us?
+concentration, and readmissions vary in CMS's synthetic claims sample? Can
+next year's high-cost members be predicted, and what can these records
+reliably tell us?
 
-## Four key findings
+## Five key findings
 
 1. **PMPM rose 5% from 2008 to 2009.** It increased from $364.03 to $382.76.
    The incomplete 2010 figure ($227.44) is not comparable and is excluded
@@ -32,6 +33,12 @@ can these records reliably tell us?
    the first week is about 53% busier per day. Still, 71.1% occur after day 7.
    The pooled 30-day rate is 10.2% (6,767 of 66,460 index stays), including
    partial 2010; synthetic timing makes it illustrative only.
+5. **A model beats last year's spending, but not by much in absolute terms.**
+   Trained on 2008→2009 and tested on 2009→2010, gradient boosting flags 1%
+   of members; 11.5% of them land in the next year's top 1%. Ranking by
+   prior-year cost alone gets 4.0%. ROC AUC is 0.75 versus 0.71. Physician
+   spending, total spending and inpatient days carry the most signal.
+   SynPUF's weak links across years cap what any model can do here.
 
 ## What a health plan would do with this
 
@@ -41,7 +48,8 @@ on the same analysis run on its own claims.
 1. **Consider both chronic-condition burden and prior spending** when
    targeting care management, and validate their predictive value on real
    claims. The synthetic 4–8% persistence figures do not justify discounting
-   last year's spend.
+   last year's spend. The predictive model here shows the method; refit it
+   on real claims before using it to pick members.
 2. **Investigate kidney disease, ischemic heart disease and COPD.** These
    conditions carry the largest unadjusted cost multiples in partial 2010
    (4.1x, 3.2x and 3.1x); claims-derived flags and overlapping conditions
@@ -55,9 +63,9 @@ on the same analysis run on its own claims.
 
 ## Skills
 
-Python, DuckDB SQL, pandas, claims data cleaning, window functions and
-self-joins, healthcare cost and utilization analysis, automated testing, and
-Tableau dashboard development.
+Python, DuckDB SQL, pandas, scikit-learn, claims data cleaning, window
+functions and self-joins, healthcare cost and utilization analysis, predictive
+modeling, automated testing, and Tableau dashboard development.
 
 ## Reproduce
 
@@ -69,14 +77,15 @@ dependencies, download the source files, run the SQL pipeline, and run tests:
 python -m pip install -r requirements.txt
 python scripts/download_data.py   # downloads to data/raw/
 python scripts/run_analysis.py    # runs sql/*.sql and writes output/*.csv
+python scripts/train_model.py     # trains the high-cost model, writes output/07_*.csv
 python scripts/build_dashboard.py # rebuilds dashboard.html from outputs
 python -m pytest
 ```
 
 The analysis is organized in `sql/`: table loading and data preparation,
-PMPM by year and state, top diagnoses, high-cost claimants, readmissions, and
-chronic versus non-chronic costs. The pipeline exports each query result to
-`output/`. Key definitions:
+PMPM by year and state, top diagnoses, high-cost claimants, readmissions,
+chronic versus non-chronic costs, and model features. The pipeline exports
+each query result to `output/`. Key definitions:
 
 - **Cost:** Medicare paid (`MEDREIMB_IP + OP + CAR`) from the beneficiary
   summary. Inpatient totals reconcile to within about 2% of inpatient claims.
@@ -90,6 +99,11 @@ chronic versus non-chronic costs. The pipeline exports each query result to
 - **Chronic:** at least one of the 11 CMS chronic-condition flags in that year.
 - **Readmission:** a same-member inpatient admission 1–30 days after discharge;
   day 0 is treated as a transfer, and index stays need a full 30-day follow-up.
+- **High-cost model:** predicts top-1% membership in year N+1 from year N
+  costs, coverage months, chronic flags, ESRD, and inpatient and outpatient
+  use. Race and sex are not used. Members with no enrolled row in N+1 are left
+  out and counted in `output/07_high_cost_model_excluded.csv`. Metrics compare
+  logistic regression and gradient boosting with two simple baselines.
 
 ## Limitations
 
@@ -107,6 +121,11 @@ chronic versus non-chronic costs. The pipeline exports each query result to
   the top 10% remained there for *both* subsequent years, not the top-1%
   one-year measure used here. CMS cautions that
   [DE-SynPUF has limited inferential value](https://www.cms.gov/data-research/statistics-trends-and-reports/medicare-claims-synthetic-public-use-files/cms-2008-2010-data-entrepreneurs-synthetic-public-use-file-de-synpuf).
+- **The predictive model inherits the same weakness.** Its test year is
+  partial 2010, and synthesis blurs the link between a member's years. Treat
+  its scores as a method demo. [Synthea](https://github.com/synthetichealth/synthea)
+  simulates each patient's history as one record, so it would keep those
+  links and is a better test bed for this model.
 - **Chronic-condition comparisons are circular.** CMS flags are based on
   claims; members without claims cannot have a flag. Their inclusion in the
   no-condition group inflates the apparent contrast. Condition-count

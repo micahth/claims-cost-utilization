@@ -13,6 +13,7 @@ One row per beneficiary per source beneficiary summary year (2008-2010).
 | `member_id` | VARCHAR | Synthetic beneficiary identifier (`DESYNPUF_ID`) |
 | `state` | VARCHAR | State mapped from SSA state code |
 | `death_dt` | DATE | Date of death (`BENE_DEATH_DT`); the source day is always 01, so only month and year are usable |
+| `has_esrd` | BOOLEAN | End-stage renal disease indicator (`BENE_ESRD_IND = 'Y'`) |
 | `part_a_months` | INTEGER | Months of Part A (hospital) coverage (`BENE_HI_CVRAGE_TOT_MONS`) |
 | `part_b_months` | INTEGER | Months of Part B (medical) coverage (`BENE_SMI_CVRAGE_TOT_MONS`) |
 | `has_alzheimers` | BOOLEAN | Alzheimer's/dementia CMS chronic-condition flag |
@@ -64,6 +65,7 @@ One row per beneficiary per source beneficiary summary year (2008-2010).
 | `dim_icd9` | TABLE | Verified labels for selected ICD-9 diagnosis codes |
 | `claims` | VIEW | Union of inpatient and outpatient claims with setting, date, and primary diagnosis |
 | `index_stays` | TABLE | Eligible inpatient stays and a 30-day readmission indicator |
+| `model_features` | TABLE | One row per enrolled member per base year (2008, 2009): year-N features and the year-N+1 top-1% label |
 
 ## Key definitions
 

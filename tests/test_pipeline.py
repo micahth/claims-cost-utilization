@@ -47,5 +47,6 @@ def test_pipeline_exports_select_results(tmp_path):
 def test_project_has_dependency_and_documentation_files():
     requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
     assert "duckdb==1.4.1" in requirements
+    assert "scikit-learn==" in requirements
     assert (ROOT / ".github" / "workflows" / "ci.yml").is_file()
     assert (ROOT / "DATA_DICTIONARY.md").is_file()
