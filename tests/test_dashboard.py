@@ -52,3 +52,24 @@ def test_dashboard_is_current_and_reports_full_labels():
     assert "per Part B month" in dashboard
     assert "279.3" in dashboard and "183.0" in dashboard
     assert "2010 only, partial" in dashboard
+
+
+# (output CSV, dimension column, measure column, measure type) for each dashboard chart.
+CHART_GRAINS = [
+    ("02_pmpm_by_year_state_2a.csv", "yr", "pmpm", "real"),
+    ("04_high_cost_claimants_4a.csv", "yr", "top1pct_share_pct", "real"),
+    ("05_readmissions_5b.csv", "window", "readmissions", "integer"),
+    ("03_top_diagnoses_1.csv", "description", "total_paid", "real"),
+    ("06_chronic_vs_non_chronic_6c.csv", "chronic_conditions", "pmpm", "real"),
+]
+
+
+def test_chart_grains_have_one_numeric_measure_per_dimension():
+    for filename, dimension, measure, measure_type in CHART_GRAINS:
+        with (ROOT / "output" / filename).open(newline="", encoding="utf-8") as data:
+            rows = list(csv.DictReader(data))
+        assert rows
+        assert len({row[dimension] for row in rows}) == len(rows)
+        for row in rows:
+            assert row[dimension]
+            (int if measure_type == "integer" else float)(row[measure])

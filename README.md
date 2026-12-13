@@ -1,44 +1,71 @@
 # Medicare claims costs and utilization, 2008–2010
 
+**[Open the live dashboard](https://micahth.github.io/claims-cost-utilization/dashboard.html)** · Python, DuckDB SQL and pandas on CMS
+synthetic Medicare claims
+
+[![Dashboard: PMPM by year, top-1% cost share, readmissions per day and PMPM by chronic-condition count](images/dashboard.png)](https://micahth.github.io/claims-cost-utilization/dashboard.html)
+
 ## Question
 
 How do Medicare spending, chronic-condition burden, high-cost-member
 concentration, and readmissions vary in CMS's synthetic claims sample? Can
-next year's high-cost members be predicted, and what can these records
+next year's high-cost members be predicted? And what can these records
 reliably tell us?
 
 ## Five key findings
 
-1. **PMPM rose 5% from 2008 to 2009.** It increased from $364.03 to $382.76.
-   The incomplete 2010 figure ($227.44) is not comparable and is excluded
-   from the trend. Part A (inpatient) PMPM fell slightly, from $196.90 to
-   $193.64; Part B (outpatient and physician) PMPM rose 13%, from $167.13 to
-   $189.13.
-2. **PMPM rises with chronic-condition count.** In partial 2010 it ranges
-   from $34 with no flagged conditions to $726 with six or more. This is
-   descriptive, not causal: flags are claims-derived, so members without
-   claims cannot acquire flags. The often-cited 97.3% cost share for flagged
-   member-years is largely mechanical; the overall no-flag median cost is $0.
-   The top 10 primary diagnoses account for 19.5% of claim spend.
-3. **Costs are concentrated; persistence is uncertain.** The top 1% accounted
-   for 13.7–17.7% of cost in 2008–2009. Only 8.3% (2008→2009) and 4.1%
-   (2009→partial 2010) of top-1% members stayed in the top 1%. Another 0.7%
-   and 1.0% died during the base year; no one else left. Among members still
-   enrolled the next year, persistence is 8.4% and 4.1%. This low persistence
-   is a likely synthetic-data artifact, not evidence that high costs are
-   episodic.
-4. **Readmissions are most frequent per day in the first week.** First
-   readmissions average 279.3, 243.6, 208.6 and 183.0 per day in days 1–7,
-   8–14, 15–21 and 22–30, respectively. The last window has nine days, so
-   the first week is about 53% busier per day. Still, 71.1% occur after day 7.
-   The pooled 30-day rate is 10.2% (6,767 of 66,460 index stays), including
-   partial 2010; synthetic timing makes it illustrative only.
-5. **A model beats last year's spending, but not by much in absolute terms.**
-   Trained on 2008→2009 and tested on 2009→2010, gradient boosting flags 1%
-   of members; 11.5% of them land in the next year's top 1%. Ranking by
-   prior-year cost alone gets 4.0%. ROC AUC is 0.75 versus 0.71. Physician
-   spending, total spending and inpatient days carry the most signal.
-   SynPUF's weak links across years cap what any model can do here.
+1. **PMPM rose 5% from 2008 to 2009,** from $364.03 to $382.76. Partial 2010
+   ($227.44) is not comparable and is left out of the trend. All of the growth
+   came from Part B (outpatient and physician), which rose 13%, from $167.13
+   to $189.13. Part A (inpatient) actually fell slightly, from $196.90 to
+   $193.64.
+2. **PMPM climbs with chronic-condition count,** from $34 for members with no
+   flagged conditions to $726 for those with six or more (partial 2010). The
+   gradient is descriptive, not causal; see Limitations.
+3. **Top 1% of members = 14–18% of spend.** Their share was 17.7% in 2008 and
+   13.7% in 2009; the top 10% accounted for 55–66%.
+4. **Readmissions peak in the first week, but most come later.** First
+   readmissions average 279.3 per day in days 1–7 against 183.0 in days
+   22–30, yet 71.1% occur after day 7. The pooled 30-day rate is 10.2%
+   (6,767 of 66,460 index stays, 2008–2010).
+5. **A model beats last year's spending, but that is a low bar.** Trained on
+   2008→2009 and tested on 2009→2010, a gradient boosting model flags 1% of
+   members, and 11.5% of them land in the next year's top 1%. Simply picking
+   last year's top spenders gets 4.0%, so the model roughly triples the hit
+   rate. But being right about one in nine flagged members is not
+   particularly impressive, and SynPUF's weak links across years appear to
+   cap what any model can do here.
+
+## SQL highlight: 30-day readmissions
+
+The readmission flag is a correlated self-join on the inpatient claims table
+(from [`sql/05_readmissions.sql`](sql/05_readmissions.sql)). `EXISTS` counts
+each index stay once even with several readmissions, a day-0 admission is
+treated as a transfer, and only discharges with a full 30-day follow-up window
+are eligible.
+
+```sql
+CREATE OR REPLACE TABLE index_stays AS
+SELECT
+  i1.claim_key,
+  i1.member_id,
+  i1.discharge_dt,
+  EXISTS (
+    SELECT 1
+    FROM inpatient_claims i2
+    WHERE i2.member_id = i1.member_id
+      AND i2.claim_key <> i1.claim_key
+      AND i2.admit_dt BETWEEN i1.discharge_dt + INTERVAL 1 DAY
+                          AND i1.discharge_dt + INTERVAL 30 DAY
+  ) AS readmitted_30d
+FROM inpatient_claims i1
+WHERE i1.discharge_dt IS NOT NULL
+  AND i1.discharge_dt <= DATE '2010-12-31' - INTERVAL 30 DAY;
+```
+
+The same file pairs each stay with its first readmission using
+`ROW_NUMBER()` for the timing chart, and checks the result against a `LEAD()`
+version that only looks at the next admission.
 
 ## What a health plan would do with this
 
@@ -48,8 +75,9 @@ on the same analysis run on its own claims.
 1. **Consider both chronic-condition burden and prior spending** when
    targeting care management, and validate their predictive value on real
    claims. The synthetic 4–8% persistence figures do not justify discounting
-   last year's spend. The predictive model here shows the method; refit it
-   on real claims before using it to pick members.
+   last year's spend. The model in finding 5 shows the method, at least for
+   now, and would need to be refit on real claims before anyone used it to
+   pick members.
 2. **Investigate kidney disease, ischemic heart disease and COPD.** These
    conditions carry the largest unadjusted cost multiples in partial 2010
    (4.1x, 3.2x and 3.1x); claims-derived flags and overlapping conditions
@@ -65,7 +93,8 @@ on the same analysis run on its own claims.
 
 Python, DuckDB SQL, pandas, scikit-learn, claims data cleaning, window
 functions and self-joins, healthcare cost and utilization analysis, predictive
-modeling, automated testing, and Tableau dashboard development.
+modeling, automated testing, and a reproducible HTML dashboard generated from
+the query outputs.
 
 ## Reproduce
 
@@ -84,26 +113,30 @@ python -m pytest
 
 The analysis is organized in `sql/`: table loading and data preparation,
 PMPM by year and state, top diagnoses, high-cost claimants, readmissions,
-chronic versus non-chronic costs, and model features. The pipeline exports
-each query result to `output/`. Key definitions:
+chronic versus non-chronic costs, and features for the high-cost model. The pipeline exports each query result to
+`output/`, and a test fails if `dashboard.html` no longer matches those CSVs. Key definitions:
 
 - **Cost:** Medicare paid (`MEDREIMB_IP + OP + CAR`) from the beneficiary
   summary. Inpatient totals reconcile to within about 2% of inpatient claims.
-- **PMPM:** each piece of spending over months of the coverage that pays for
-  it: inpatient paid over Part A months, plus outpatient and physician paid
-  over Part B months. Each piece is a ratio of sums. A member-year counts if
-  it has any Part A or B months. Spend in a year with no months of the
-  matching coverage is left out (under 0.5% of dollars).
+- **PMPM:** each type of spending divided by the months of the coverage that
+  pays for it: inpatient paid over Part A months, plus outpatient and
+  physician paid over Part B months. Each piece is a ratio of sums. A
+  member-year counts if it has any Part A or Part B months. Spending in a year
+  with no months of the matching coverage is left out, which comes to less
+  than 0.5% of dollars.
 - **Diagnosis spend:** each claim's payment is attributed to its primary
   diagnosis only.
 - **Chronic:** at least one of the 11 CMS chronic-condition flags in that year.
 - **Readmission:** a same-member inpatient admission 1–30 days after discharge;
   day 0 is treated as a transfer, and index stays need a full 30-day follow-up.
-- **High-cost model:** predicts top-1% membership in year N+1 from year N
-  costs, coverage months, chronic flags, ESRD, and inpatient and outpatient
-  use. Race and sex are not used. Members with no enrolled row in N+1 are left
-  out and counted in `output/07_high_cost_model_excluded.csv`. Metrics compare
-  logistic regression and gradient boosting with two simple baselines.
+- **High-cost model:** predicts whether a member will be in the next year's
+  top 1% from this year's costs, coverage months, chronic-condition flags,
+  ESRD status, and inpatient and outpatient use. Race and sex are not used.
+  Members with no coverage months the next year are left out of training and
+  counted in `output/07_high_cost_model_excluded.csv`. Roughly a quarter of
+  them in 2008 and most of them in 2009 had died. Logistic regression and gradient
+  boosting are each compared with two simple baselines: last year's spending
+  and the number of chronic conditions.
 
 ## Limitations
 
@@ -113,46 +146,43 @@ each query result to `output/`. Key definitions:
 - **Readmission timing reflects synthetic data generation.** The rate declines
   from 15.5% for 2008 discharges to 4.3% for 2010; this is not a clinical
   trend. The pooled rate is below typical Medicare rates.
-- **High-cost persistence is likely distorted by synthesis.** SynPUF weakens
-  within-person relationships across years; both 4–8% estimates are suspect,
-  especially the transition into partial 2010. Real-claims studies find
+- **High-cost persistence is likely distorted by synthesis.** Only 8.3% of
+  the 2008 top 1% stayed there in 2009, and 4.1% from 2009 into partial 2010.
+  Another 0.7% and 1.0%, respectively, died during the base year, and they are
+  counted as a separate group rather than dropped. Nobody left the sample for
+  any other reason. Among members still enrolled the next year, the figures
+  are 8.4% and 4.1%.
+  SynPUF weakens within-person relationships across years, so both figures
+  are suspect, especially the second, and they are not evidence that high
+  costs are episodic. Real-claims studies find
   substantially more persistence, though definitions differ: one
   [Medicare study](https://pubmed.ncbi.nlm.nih.gov/30615516/) found 28.1% of
   the top 10% remained there for *both* subsequent years, not the top-1%
   one-year measure used here. CMS cautions that
   [DE-SynPUF has limited inferential value](https://www.cms.gov/data-research/statistics-trends-and-reports/medicare-claims-synthetic-public-use-files/cms-2008-2010-data-entrepreneurs-synthetic-public-use-file-de-synpuf).
-- **The predictive model inherits the same weakness.** Its test year is
-  partial 2010, and synthesis blurs the link between a member's years. Treat
-  its scores as a method demo. [Synthea](https://github.com/synthetichealth/synthea)
-  simulates each patient's history as one record, so it would keep those
-  links and is a better test bed for this model.
+- **The high-cost model inherits the same weakness.** Its test year is
+  partial 2010, and synthesis blurs the link between a member's years, which
+  is exactly the link the model depends on. Treat its scores as a
+  demonstration of the method. [Synthea](https://github.com/synthetichealth/synthea)
+  simulates each patient's history as one continuous record, so it would
+  keep those links and is perhaps a better test bed for this model.
 - **Chronic-condition comparisons are circular.** CMS flags are based on
   claims; members without claims cannot have a flag. Their inclusion in the
-  no-condition group inflates the apparent contrast. Condition-count
+  no-condition group inflates the apparent contrast: flagged member-years
+  account for 97.3% of cost largely by construction, and the no-flag median
+  cost is $0. Condition-count
   gradients remain descriptive, and comorbidity is not adjusted for.
 - **The source CSVs are lossy.** Claim IDs are in scientific notation, ICD-9
   codes have lost leading zeros, and birth dates are mangled. Surrogate claim
-  keys are used; no age analysis is performed.
+  keys are used, and they are numbered in a fixed order of the source columns
+  so that each claim gets the same key on every run. No age analysis is
+  performed.
 - **These are synthetic records.** Use the results to demonstrate methods, not
   to draw conclusions about real Medicare populations. The carrier claims file
   is not loaded; physician spend is captured only in the beneficiary summary.
-- **Dashboard data is a snapshot.** Rebuild `dashboard.html` after refreshing
-  CSV outputs. The historical Tableau Public dashboard and packaged workbook
-  are not refreshed by this pipeline and retain the old, misleading charts.
 
 With real claims, risk-adjust comparisons for age, comorbidity and coverage,
 apply a validated planned-readmission exclusion and enrollment/follow-up
 criteria, and load the carrier claims file for physician-level diagnoses,
 services and costs. Beneficiary-summary carrier totals alone cannot support
 that detail.
-
-## Dashboard and figures
-
-Open **`dashboard.html`** locally for the current, portable dashboard. It
-shows complete-year PMPM and top-1% shares, daily readmission counts, diagnosis
-spend, and a clearly labeled partial-2010 chronic-condition gradient.
-
-`claims_dashboard.twbx`, the screenshot, and the
-[Tableau Public dashboard](https://public.tableau.com/app/profile/micah.holmquist3093/viz/claims_dashboard/Dashboard1)
-are historical snapshots and have **not** been updated; do not use them for
-the current interpretation.
