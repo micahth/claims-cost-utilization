@@ -139,3 +139,98 @@ def test_checked_in_model_beats_prior_cost_baseline():
     for model in ("Logistic regression", "Gradient boosting"):
         assert float(rows[model]["precision_at_1pct"]) > float(baseline["precision_at_1pct"])
         assert float(rows[model]["roc_auc"]) > float(baseline["roc_auc"])
+
+
+FLAGS = ["has_alzheimers", "has_chf", "has_ckd", "has_cancer", "has_copd", "has_depression",
+         "has_diabetes", "has_ihd", "has_osteoporosis", "has_ra_oa", "has_stroke_tia"]
+
+
+def model_fixture():
+    """Small member_year and claims tables, run through sql/07_model_features.sql."""
+    from scripts.train_model import split
+
+    con = duckdb.connect(":memory:")
+    con.execute(f"""
+        CREATE TABLE member_year (
+            yr INTEGER, member_id VARCHAR, death_dt DATE,
+            part_a_months INTEGER, part_b_months INTEGER,
+            paid_ip DOUBLE, paid_op DOUBLE, paid_carrier DOUBLE, paid_total DOUBLE,
+            has_esrd BOOLEAN, {", ".join(f"{f} BOOLEAN" for f in FLAGS)}
+        )
+    """)
+    con.execute("CREATE TABLE inpatient_claims (member_id VARCHAR, admit_dt DATE, discharge_dt DATE)")
+    con.execute("CREATE TABLE outpatient_claims (member_id VARCHAR, service_dt DATE)")
+
+    def member(yr, member_id, cost=10.0, a=12, b=12, death_dt=None):
+        con.execute(
+            f"INSERT INTO member_year VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?, false, {', '.join(['false'] * len(FLAGS))})",
+            [yr, member_id, death_dt, a, b, cost, cost],
+        )
+
+    fillers = [f"f{i:03}" for i in range(150)]
+    for yr in (2008, 2009, 2010):
+        for m in fillers:
+            member(yr, m)
+    for m in ("t1", "t2", "t3"):           # tied at the top in 2009
+        member(2008, m)
+        member(2009, m, cost=1000.0)
+        member(2010, m)
+    member(2008, "d", death_dt="2008-06-01")  # dies in 2008, no 2009 row
+    member(2008, "z")                          # alive, zero coverage months in 2009
+    member(2009, "z", a=0, b=0)
+    member(2008, "b")                          # Part B only in 2009: still enrolled
+    member(2009, "b", a=0, b=12)
+    member(2010, "b")
+    member(2008, "s")                          # stay runs past December 31
+    member(2009, "s")
+    member(2010, "s")
+    con.execute("INSERT INTO inpatient_claims VALUES ('s', DATE '2008-12-28', DATE '2009-01-03')")
+    con.execute("INSERT INTO outpatient_claims VALUES ('s', DATE '2008-12-30'), ('s', DATE '2009-02-01')")
+
+    sql = list(statements(ROOT / "sql" / "07_model_features.sql"))[0]
+    con.execute(sql)
+    return con, split
+
+
+def test_model_label_breaks_ties_and_excludes_leavers():
+    con, split = model_fixture()
+    try:
+        rows = con.execute("""
+            SELECT member_id, top1pct_next_year, died_base_year
+            FROM model_features WHERE base_year = 2008
+        """).fetchdf().set_index("member_id")
+        train, test, unlabeled = split(con)
+    finally:
+        con.close()
+    # 155 members are enrolled in 2009, so the top 1% is 2 members.
+    # t1, t2 and t3 tie on cost; member_id decides, so t3 misses out.
+    assert rows.loc["t1", "top1pct_next_year"] and rows.loc["t2", "top1pct_next_year"]
+    assert not rows.loc["t3", "top1pct_next_year"]
+    # A Part-B-only year still counts as enrolled.
+    assert rows.loc["b", "top1pct_next_year"] == False  # noqa: E712 (labeled, not NULL)
+    # Death and zero coverage months both leave the label NULL.
+    assert pd.isna(rows.loc["d", "top1pct_next_year"]) and rows.loc["d", "died_base_year"]
+    assert pd.isna(rows.loc["z", "top1pct_next_year"]) and not rows.loc["z", "died_base_year"]
+    # split() drops the leavers from training and returns them separately.
+    assert set(unlabeled.query("base_year == 2008")["member_id"]) == {"d", "z"}
+    assert not {"d", "z"} & set(train["member_id"])
+    assert (train["base_year"] == 2008).all() and (test["base_year"] == 2009).all()
+    assert train["top1pct_next_year"].sum() == 2
+    # z was not enrolled in 2009, so it has no 2009-base row at all, and every
+    # member enrolled in 2009 has a 2010 row to label from.
+    assert "z" not in set(test["member_id"])
+    assert unlabeled.query("base_year == 2009").empty
+
+
+def test_inpatient_days_stop_at_year_end():
+    con, _ = model_fixture()
+    try:
+        s = con.execute("""
+            SELECT base_year, ip_stays, ip_days, op_claims
+            FROM model_features WHERE member_id = 's' ORDER BY base_year
+        """).fetchall()
+    finally:
+        con.close()
+    # Admitted Dec 28, 2008, discharged Jan 3, 2009: 4 nights in 2008, 2 in 2009.
+    # The stay counts once, in the year of admission.
+    assert s == [(2008, 1, 4, 1), (2009, 0, 2, 1)]

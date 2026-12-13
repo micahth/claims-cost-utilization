@@ -1,5 +1,5 @@
 model,train,test,test_members,positives,roc_auc,avg_precision,flagged_top1pct,precision_at_1pct,recall_at_1pct,next_yr_cost_share_flagged_pct
 Baseline: prior-year cost,"2008->2009 (104,674 members, 1063 positives)","2009->2010, out of time",106186,1063,0.709,0.023,1062,0.04,0.04,2.6
 Baseline: chronic-condition count,"2008->2009 (104,674 members, 1063 positives)","2009->2010, out of time",106186,1063,0.711,0.023,1062,0.038,0.038,2.5
-Logistic regression,"2008->2009 (104,674 members, 1063 positives)","2009->2010, out of time",106186,1063,0.747,0.043,1062,0.11,0.11,5.0
-Gradient boosting,"2008->2009 (104,674 members, 1063 positives)","2009->2010, out of time",106186,1063,0.748,0.045,1062,0.115,0.115,5.4
+Logistic regression,"2008->2009 (104,674 members, 1063 positives)","2009->2010, out of time",106186,1063,0.746,0.042,1062,0.107,0.107,5.0
+Gradient boosting,"2008->2009 (104,674 members, 1063 positives)","2009->2010, out of time",106186,1063,0.747,0.045,1062,0.112,0.112,5.3

@@ -30,7 +30,7 @@ reliably tell us?
    (6,767 of 66,460 index stays, 2008–2010).
 5. **A model beats last year's spending, but that is a low bar.** Trained on
    2008→2009 and tested on 2009→2010, a gradient boosting model flags 1% of
-   members, and 11.5% of them land in the next year's top 1%. Simply picking
+   members, and 11.2% of them land in the next year's top 1%. Simply picking
    last year's top spenders gets 4.0%, so the model roughly triples the hit
    rate. But being right about one in nine flagged members is not
    particularly impressive, and SynPUF's weak links across years appear to
@@ -131,7 +131,9 @@ chronic versus non-chronic costs, and features for the high-cost model. The pipe
   day 0 is treated as a transfer, and index stays need a full 30-day follow-up.
 - **High-cost model:** predicts whether a member will be in the next year's
   top 1% from this year's costs, coverage months, chronic-condition flags,
-  ESRD status, and inpatient and outpatient use. Race and sex are not used.
+  ESRD status, and inpatient and outpatient use. Inpatient days count only
+  the nights inside that year, so a stay that runs past December 31 does not
+  leak the next year into the features. Race and sex are not used.
   Members with no coverage months the next year are left out of training and
   counted in `output/07_high_cost_model_excluded.csv`. Roughly a quarter of
   them in 2008 and most of them in 2009 had died. Logistic regression and gradient
