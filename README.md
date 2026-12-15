@@ -28,13 +28,15 @@ reliably tell us?
    readmissions average 279.3 per day in days 1–7 against 183.0 in days
    22–30, yet 71.1% occur after day 7. The pooled 30-day rate is 10.2%
    (6,767 of 66,460 index stays, 2008–2010).
-5. **A model beats last year's spending, but that is a low bar.** Trained on
-   2008→2009 and tested on 2009→2010, a gradient boosting model flags 1% of
-   members, and 11.2% of them land in the next year's top 1%. Simply picking
-   last year's top spenders gets 4.0%, so the model roughly triples the hit
-   rate. But being right about one in nine flagged members is not
-   particularly impressive, and SynPUF's weak links across years appear to
-   cap what any model can do here.
+5. **The model is about 11 times better than chance, but that is still a modest bar.**
+   Trained on 2008→2009 and tested on 2009→2010, a gradient boosting model
+   flags 1% of members, and 11.2% of them land in the next year's top 1%.
+   Since only 1% of members are in the top 1% by definition, that is a lift of
+   11.2 over picking members at random. Simply picking last year's top
+   spenders gives a lift of 4.0, so the model also roughly triples the
+   baseline. That said, being right about one in nine flagged members is not
+   particularly impressive in absolute terms, and SynPUF's weak links across
+   years appear to cap what any model can do here.
 
 ## SQL highlight: 30-day readmissions
 
@@ -138,7 +140,9 @@ chronic versus non-chronic costs, and features for the high-cost model. The pipe
   counted in `output/07_high_cost_model_excluded.csv`. Roughly a quarter of
   them in 2008 and most of them in 2009 had died. Logistic regression and gradient
   boosting are each compared with two simple baselines: last year's spending
-  and the number of chronic conditions.
+  and the number of chronic conditions. Results are reported as precision
+  and lift among the top-scored 1% (`lift_at_1pct` is precision divided by
+  the 1% base rate).
 
 ## Limitations
 

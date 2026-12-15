@@ -40,7 +40,7 @@ def matrix(df: pd.DataFrame) -> np.ndarray:
 
 
 def evaluate(name: str, score: np.ndarray, test: pd.DataFrame) -> dict:
-    """Ranking metrics, plus what a plan gets by flagging the top-scored 1%."""
+    """Ranking metrics, plus what a plan gets by flagging the top-scored 1%, including lift."""
     y = test["top1pct_next_year"].to_numpy(dtype=bool)
     cost = test["paid_total_next_year"].to_numpy(dtype=float)
     k = int(np.ceil(0.01 * len(test)))
@@ -54,6 +54,9 @@ def evaluate(name: str, score: np.ndarray, test: pd.DataFrame) -> dict:
         "avg_precision": round(average_precision_score(y, score), 3),
         "flagged_top1pct": k,
         "precision_at_1pct": round(y[flagged].mean(), 3),
+        # Lift: precision among flagged members over the base rate, i.e. how many
+        # times better than picking members at random.
+        "lift_at_1pct": round(y[flagged].mean() / y.mean(), 1),
         "recall_at_1pct": round(y[flagged].sum() / y.sum(), 3),
         "next_yr_cost_share_flagged_pct": round(100 * cost[flagged].sum() / cost.sum(), 1),
     }

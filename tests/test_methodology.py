@@ -128,6 +128,7 @@ def test_evaluate_reports_capture_at_one_percent():
     result = evaluate("toy", score, test)
     assert result["flagged_top1pct"] == 2
     assert result["precision_at_1pct"] == 0.5
+    assert result["lift_at_1pct"] == 50.0  # 0.5 precision against a 1% base rate
     assert result["recall_at_1pct"] == 0.5
     assert result["next_yr_cost_share_flagged_pct"] == round(100 * 50_100 / (90_000 + 19_800), 1)
 
