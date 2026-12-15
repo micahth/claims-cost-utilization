@@ -19,9 +19,12 @@ reliably tell us?
    came from Part B (outpatient and physician), which rose 13%, from $167.13
    to $189.13. Part A (inpatient) actually fell slightly, from $196.90 to
    $193.64.
-2. **PMPM climbs with chronic-condition count,** from $34 for members with no
-   flagged conditions to $726 for those with six or more (partial 2010). The
-   gradient is descriptive, not causal; see Limitations.
+2. **PMPM climbs with chronic-condition count,** from $28 for members with no
+   flagged conditions to $1,055 for those with six or more in 2009. The
+   gradient is descriptive, not causal; see Limitations. Partial 2010 shows a
+   much flatter $34 to $726, but that is at least partly because thinner
+   claims mean fewer conditions get flagged: 6,619 members had six or more in
+   2010 against 17,923 in 2009.
 3. **Top 1% of members = 14–18% of spend.** Their share was 17.7% in 2008 and
    13.7% in 2009; the top 10% accounted for 55–66%.
 4. **Readmissions peak in the first week, but most come later.** First
@@ -78,10 +81,12 @@ on the same analysis run on its own claims.
    last year's spend. The model in finding 5 shows the method, at least for
    now, and would need to be refit on real claims before anyone used it to
    pick members.
-2. **Investigate kidney disease, ischemic heart disease and COPD.** These
-   conditions carry the largest unadjusted cost multiples in partial 2010
-   (4.1x, 3.2x and 3.1x); claims-derived flags and overlapping conditions
-   limit comparisons.
+2. **Investigate ischemic heart disease, kidney disease and diabetes.** These
+   conditions carry the largest unadjusted cost multiples in 2009 (4.6x, 4.3x
+   and 4.1x); claims-derived flags and overlapping conditions limit
+   comparisons. Ischemic heart disease and diabetes are also the two most
+   common flags (50% and 44% of members), so their multiples may be inflated
+   by a comparison group that is mostly members with few or no claims.
 3. **Follow up for the full month after discharge.** Because readmissions are
    concentrated early but 71% occur after day 7, a single early follow-up
    would not cover the whole risk window. Mean readmission payment is about
@@ -125,7 +130,9 @@ chronic versus non-chronic costs, and features for the high-cost model. The pipe
   with no months of the matching coverage is left out, which comes to less
   than 0.5% of dollars.
 - **Diagnosis spend:** each claim's payment is attributed to its primary
-  diagnosis only.
+  diagnosis only. Only inpatient and outpatient claims are used, since the
+  carrier (physician) claims file is not loaded, so the ranking is not total
+  spending by diagnosis.
 - **Chronic:** at least one of the 11 CMS chronic-condition flags in that year.
 - **Readmission:** a same-member inpatient admission 1–30 days after discharge;
   day 0 is treated as a transfer, and index stays need a full 30-day follow-up.

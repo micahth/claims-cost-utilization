@@ -51,7 +51,8 @@ def test_dashboard_is_current_and_reports_full_labels():
     assert "PMPM rose 5% from 2008 to 2009" in dashboard
     assert "per Part B month" in dashboard
     assert "279.3" in dashboard and "183.0" in dashboard
-    assert "2010 only, partial" in dashboard
+    assert "$1,055.48" in dashboard  # 6+ conditions, 2009
+    assert "2009, the last complete year" in dashboard
 
 
 # (output CSV, dimension column, measure column, measure type) for each dashboard chart.

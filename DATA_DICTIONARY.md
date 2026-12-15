@@ -81,4 +81,5 @@ One row per beneficiary per source beneficiary summary year (2008-2010).
 - Source chronic flags use 1 for present and 2 for absent.
 - ICD-9 leading zeros were stripped from the source CSVs.
 - Beneficiary birth dates and the claim `CLM_ID` field are mangled; this analysis uses surrogate keys and does not infer age.
-- The 2010 claim history is incomplete; cost and utilization results for 2010 should be interpreted cautiously.
+- The 2010 claim history is incomplete; cost and utilization results for 2010 should be interpreted cautiously. The chronic-condition cost queries (6c, 6d) use 2009 for this reason.
+- Diagnosis spend uses inpatient and outpatient claims only; carrier (physician) claims are not loaded, so the diagnosis ranking is not total spending by diagnosis.
