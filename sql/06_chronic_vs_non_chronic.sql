@@ -57,7 +57,9 @@ FROM pm c JOIN pm n ON n.yr = c.yr AND NOT n.is_chronic
 WHERE c.is_chronic
 ORDER BY c.yr;
 
--- 6c. Dose-response: cost by number of chronic conditions (2010)
+-- 6c. Dose-response: cost by number of chronic conditions (2009).
+-- 2009 is the last complete year; partial 2010 has fewer claims, so fewer
+-- conditions get flagged and costs run low.
 SELECT
   CASE WHEN chronic_cnt >= 6 THEN '6+' ELSE CAST(chronic_cnt AS VARCHAR) END AS chronic_conditions,
   COUNT(*)                                        AS members,
@@ -69,15 +71,17 @@ FROM (
     (has_alzheimers::INT + has_chf::INT + has_ckd::INT + has_cancer::INT + has_copd::INT
      + has_depression::INT + has_diabetes::INT + has_ihd::INT + has_osteoporosis::INT
      + has_ra_oa::INT + has_stroke_tia::INT) AS chronic_cnt
-  FROM member_year WHERE (part_a_months > 0 OR part_b_months > 0) AND yr = 2010
+  FROM member_year WHERE (part_a_months > 0 OR part_b_months > 0) AND yr = 2009
 )
 GROUP BY 1
 ORDER BY MIN(chronic_cnt);
 
--- 6d. Per-condition cost (2010): members with each condition vs. without it.
+-- 6d. Per-condition cost (2009): members with each condition vs. without it.
+-- One row per condition even if nobody (or everybody) has it; the missing
+-- side's PMPM and the multiple are then NULL.
 WITH m AS (
   SELECT * FROM member_year
-  WHERE (part_a_months > 0 OR part_b_months > 0) AND yr = 2010
+  WHERE (part_a_months > 0 OR part_b_months > 0) AND yr = 2009
 ),
 long AS (
   SELECT 'Alzheimer/dementia' AS cond, has_alzheimers AS flag, * EXCLUDE (yr) FROM m UNION ALL
@@ -98,15 +102,22 @@ by_flag AS (
            + SUM(paid_part_b) / SUM(part_b_months) AS pmpm
   FROM long
   GROUP BY cond, flag
+),
+pivoted AS (
+  SELECT cond,
+         COALESCE(SUM(members) FILTER (WHERE flag), 0)::BIGINT     AS members_with,
+         COALESCE(SUM(members) FILTER (WHERE NOT flag), 0)::BIGINT AS members_without,
+         MAX(pmpm) FILTER (WHERE flag)                     AS pmpm_with,
+         MAX(pmpm) FILTER (WHERE NOT flag)                 AS pmpm_without
+  FROM by_flag
+  GROUP BY cond
 )
 SELECT
-  w.cond,
-  w.members                                              AS members_with,
-  ROUND(100.0 * w.members / (w.members + wo.members), 1) AS prevalence_pct,
-  ROUND(w.pmpm, 2)                                       AS pmpm_with,
-  ROUND(wo.pmpm, 2)                                      AS pmpm_without,
-  ROUND(w.pmpm / wo.pmpm, 2)                             AS cost_multiple
-FROM by_flag w
-JOIN by_flag wo ON wo.cond = w.cond AND NOT wo.flag
-WHERE w.flag
-ORDER BY pmpm_with DESC;
+  cond,
+  members_with,
+  ROUND(100.0 * members_with / (members_with + members_without), 1) AS prevalence_pct,
+  ROUND(pmpm_with, 2)                                    AS pmpm_with,
+  ROUND(pmpm_without, 2)                                 AS pmpm_without,
+  ROUND(pmpm_with / pmpm_without, 2)                     AS cost_multiple
+FROM pivoted
+ORDER BY pmpm_with DESC NULLS LAST, cond;

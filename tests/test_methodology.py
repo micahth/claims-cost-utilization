@@ -234,3 +234,26 @@ def test_inpatient_days_stop_at_year_end():
     # Admitted Dec 28, 2008, discharged Jan 3, 2009: 4 nights in 2008, 2 in 2009.
     # The stay counts once, in the year of admission.
     assert s == [(2008, 1, 4, 1), (2009, 0, 2, 1)]
+
+
+def test_condition_table_keeps_a_row_when_one_side_is_empty():
+    sql = list(statements(ROOT / "sql" / "06_chronic_vs_non_chronic.sql"))[3]
+    con = duckdb.connect(":memory:")
+    try:
+        con.execute(f"""
+            CREATE TABLE member_year AS
+            SELECT 2009 AS yr, CAST(i AS VARCHAR) AS member_id, 12 AS part_a_months,
+                   12 AS part_b_months, 1200.0 * (i + 1) AS paid_part_a, 0.0 AS paid_part_b,
+                   true AS has_ckd,      -- everybody has kidney disease
+                   i = 0 AS has_copd,    -- one member has COPD
+                   {", ".join(f"false AS {f}" for f in FLAGS if f not in ("has_ckd", "has_copd"))}
+            FROM range(3) t(i)
+        """)
+        rows = {r[0]: r for r in con.execute(sql).fetchall()}
+    finally:
+        con.close()
+    assert len(rows) == 11  # nothing dropped, including conditions nobody has
+    # (cond, members_with, prevalence_pct, pmpm_with, pmpm_without, cost_multiple)
+    assert rows["Chronic kidney"] == ("Chronic kidney", 3, 100.0, 200.0, None, None)
+    assert rows["COPD"] == ("COPD", 1, 33.3, 100.0, 250.0, 0.4)
+    assert rows["Cancer"] == ("Cancer", 0, 0.0, None, 200.0, None)
