@@ -113,7 +113,8 @@ python -m pytest
 
 The analysis is organized in `sql/`: table loading and data preparation,
 PMPM by year and state, top diagnoses, high-cost claimants, readmissions,
-chronic versus non-chronic costs, and features for the high-cost model. The pipeline exports each query result to
+chronic versus non-chronic costs, features for the high-cost model, and a
+next-year table by condition count. The pipeline exports each query result to
 `output/`, and a test fails if `dashboard.html` no longer matches those CSVs. Key definitions:
 
 - **Cost:** Medicare paid (`MEDREIMB_IP + OP + CAR`) from the beneficiary
@@ -139,6 +140,14 @@ chronic versus non-chronic costs, and features for the high-cost model. The pipe
   them in 2008 and most of them in 2009 had died. Logistic regression and gradient
   boosting are each compared with two simple baselines: last year's spending
   and the number of chronic conditions.
+- **Next-year table by condition count:** `sql/08_next_year_by_chronic_count.sql`
+  shows the same chronic-count signal as a plain table. Of members with six or
+  more conditions in 2008, 3.68% were in the 2009 top 1%, against 0.11% of
+  members with none. That group was 14% of members enrolled in both years
+  but half (528 of 1,063) of the 2009 top 1%. Members not enrolled in 2009
+  are counted in their own column, and most of them (5,914 of 7,002) had no
+  flagged conditions in 2008. This is a description, not a validated
+  prediction, and SynPUF's weak links across years apply here as well.
 
 ## Limitations
 

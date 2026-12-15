@@ -74,6 +74,7 @@ One row per beneficiary per source beneficiary summary year (2008-2010).
 - **Readmission:** A subsequent inpatient admission for the same member 1-30 days after an index discharge. Same-day admissions are transfers and are excluded.
 - **Readmissions per day:** First readmissions in each window divided by its duration (7 days for the first three windows, 9 for days 22-30); not a risk-adjusted rate.
 - **Top 1%:** Members ranked by annual `paid_total`, with `member_id` breaking ties so membership is the same on every run.
+- **Next-year table by condition count (08):** 2008 members grouped by chronic-condition count, with the share of members enrolled in 2009 who were in the 2009 top 1% (ranked as in 04a before linking). Members not enrolled in 2009 are counted separately, not dropped.
 - **Persistence groups:** Each top-1% member in year N is still top 1%, below top 1%, died in year N, or not enrolled in N+1. In this sample every leaver died.
 
 ## Source caveats
