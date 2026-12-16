@@ -204,3 +204,8 @@ apply a validated planned-readmission exclusion and enrollment/follow-up
 criteria, and load the carrier claims file for physician-level diagnoses,
 services and costs. Beneficiary-summary carrier totals alone cannot support
 that detail.
+
+## How to cite
+
+Holmquist, M. (2026). *Medicare claims costs and utilization, 2008–2010*
+[Computer software]. GitHub. https://github.com/micahth/claims-cost-utilization
