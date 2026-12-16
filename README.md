@@ -209,3 +209,13 @@ that detail.
 
 Holmquist, M. (2026). *Medicare claims costs and utilization, 2008–2010*
 [Computer software]. GitHub. https://github.com/micahth/claims-cost-utilization
+
+## Data Source & Citation
+
+This project uses Sample 1 of the CMS 2008–2010 Data Entrepreneurs' Synthetic Public Use File (DE-SynPUF), published by the Centers for Medicare & Medicaid Services (CMS, 2013).
+
+### Reference
+
+Centers for Medicare & Medicaid Services. (2013). *CMS linkable 2008–2010 Medicare Data Entrepreneurs' Synthetic Public Use File (DE-SynPUF)* (Version DE1.0, Sample 1) [Data set]. https://www.cms.gov/Research-Statistics-Data-and-Systems/Downloadable-Public-Use-Files/SynPUFs/DESample01
+
+The DE-SynPUF is synthetic data. CMS built it to look like real Medicare claims while protecting beneficiary privacy, so the results here show the methods and are not findings about real Medicare beneficiaries. 
